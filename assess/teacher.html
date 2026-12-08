@@ -64,7 +64,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 <script>
 const SUPABASE_URL = "https://qmyuzpedlhgwjqxiluug.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_YvJ0AFQIsFQXv-T3ohRJPw_HhY7jigy";
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{storageKey:"yummyword-teacher-auth"}});
+const TEACHER_EMAIL="yxu47121@gmail.com";
 
 async function login(){
  const email=document.getElementById("t-email").value.trim();
@@ -77,6 +78,7 @@ async function login(){
 async function loadLeads(){
  const {data:{user}}=await sb.auth.getUser();
  if(!user){return;}
+ if(user.email!==TEACHER_EMAIL){await sb.auth.signOut();const m=document.getElementById("t-msg");m.className="err";m.textContent="当前登录的不是教师账号，请用教师邮箱登录。";return;}
  document.getElementById("login-box").classList.add("hidden");
  document.getElementById("leads-box").classList.remove("hidden");
  document.getElementById("who").textContent="已登录："+user.email;
@@ -100,3 +102,4 @@ function renderLeads(){
 async function logout(){await sb.auth.signOut();location.reload();}
 sb.auth.getSession().then(({data})=>{if(data.session)loadLeads();});
 </script></body></html>
+
