@@ -40,7 +40,7 @@ label.lab{display:block;font-size:14px;color:#39415a;margin-top:14px;font-weight
 .ok{color:#1c7c4d;font-size:14px;margin-top:10px}
 .check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#39415a;margin-top:14px;line-height:1.5}
 .check input{margin-top:3px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #edf0f5;padding:8px 6px;text-align:left;vertical-align:top}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #edf0f5;padding:8px 6px;text-align:left;vertical-align:top;word-break:break-all;white-space:normal}td.contact{font-weight:700;color:#1d4ed8;font-size:14px}
 .hidden{display:none}
 </style></head>
 <body><div class="wrap">
@@ -91,10 +91,10 @@ async function loadLeads(){
 function renderLeads(){
  const f=document.getElementById("f-dim").value;
  const rows=(window._leads||[]).filter(r=>!f||r.weakest_dimension===f);
- let h='<table><tr><th>时间</th><th>轨道/年级</th><th>区</th><th>联系方式</th><th>定位</th><th>最弱维度</th><th>错词数</th></tr>';
+ let h='<table><tr><th>联系方式</th><th>轨道/年级</th><th>区</th><th>定位</th><th>最弱维度</th><th>错词数</th><th>时间</th></tr>';
  rows.forEach(r=>{
    const s=r.score_summary||{};
-   h+='<tr><td>'+new Date(r.created_at).toLocaleString("zh-CN")+'</td><td>'+(r.track==="chusan"?"初三":"高三")+' / '+r.grade+'</td><td>'+r.district+'</td><td>'+r.contact+'</td><td>'+(s.band||"")+'（约'+(s.est||"")+'词）</td><td>'+(r.weakest_dimension||"")+'</td><td>'+((r.wrong_words||[]).length)+'</td></tr>';
+   h+='<tr><td class="contact">'+(r.contact||"（未填）")+'</td><td>'+(r.track==="chusan"?"初三":"高三")+' / '+r.grade+'</td><td>'+r.district+'</td><td>'+(s.band||"")+'（约'+(s.est||"")+'词）</td><td>'+(r.weakest_dimension||"")+'</td><td>'+((r.wrong_words||[]).length)+'</td><td>'+new Date(r.created_at).toLocaleString("zh-CN")+'</td></tr>';
  });
  h+='</table>';
  document.getElementById("leads").innerHTML=rows.length?h:'<p class="sub">暂无记录。</p>';
