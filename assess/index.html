@@ -1,511 +1,279 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>双三词汇测评 · 初三 / 高三冲刺诊断</title>
-<meta name="description" content="南京高老师双三词汇测评：初三中考与高三高考四维词汇诊断，约12分钟看清认词、拼写、词形与语境短板。" />
-<meta property="og:title" content="双三词汇测评 · 初三 / 高三冲刺诊断" />
-<meta property="og:description" content="四维词汇诊断，约12分钟，生成定位报告与7天练习计划。" />
-<meta property="og:url" content="https://yummyword.com/assess/" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<meta name="description" content="南京高老师的双三词汇测评：36题定位加四维诊断，先看错题，再定补分计划。">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef2f0;
-  --ink:#17211d; --muted:#5b6a63; --line:#dde4e0;
-  --teal:#0d6e63; --teal-dark:#095048; --teal-soft:#e2f0ed;
-  --amber:#d97706; --amber-soft:#fdf0dc;
-  --red:#b42318; --red-soft:#fdecea;
-  --green:#157347; --green-soft:#e3f2e9;
-  --radius:14px;
-  --shadow:0 10px 30px rgba(13,60,52,.08);
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#101614; --surface:#1a211e; --surface2:#222b27;
-    --ink:#e8efec; --muted:#9db0a7; --line:#2e3a35;
-    --teal:#2ebfa8; --teal-dark:#7fd8c8; --teal-soft:#14332d;
-    --amber:#f0a13c; --amber-soft:#3a2a12;
-    --red:#f08a80; --red-soft:#3d1d1a;
-    --green:#5fce8f; --green-soft:#173527;
-    --shadow:0 10px 30px rgba(0,0,0,.35);
-  }
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
-button{font:inherit;cursor:pointer;min-height:44px}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
-.serif{font-family:"Noto Serif SC",Georgia,serif}
-.en{font-family:Georgia,"Times New Roman",serif}
-
-/* ---------- intro ---------- */
-.hero{padding:28px 0 8px}
-.kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--teal);background:var(--teal-soft);padding:5px 12px;border-radius:999px}
-.hero h1{font-size:clamp(28px,6vw,42px);line-height:1.25;margin:16px 0 10px;font-weight:900}
-.hero h1 .hl{color:var(--teal)}
-.hero p.lead{font-size:16.5px;color:var(--muted);margin:0 0 6px;max-width:640px}
-.hero p.lead strong{color:var(--ink)}
-.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
-.fact{font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--muted)}
-.fact b{color:var(--ink)}
-
-.tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:620px){.tracks{grid-template-columns:1fr}}
-.track{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;text-align:left;width:100%;box-shadow:var(--shadow);transition:border-color .15s, transform .15s}
-.track:hover{border-color:var(--teal)}
-.track .grade{font-size:24px;font-weight:900;margin:0 0 2px}
-.track .exam{color:var(--teal);font-weight:700;font-size:14px;margin:0 0 10px}
-.track ul{margin:0 0 16px;padding-left:18px;color:var(--muted);font-size:14.5px}
-.track .go{display:inline-block;background:var(--teal);color:#fff;font-weight:700;padding:10px 22px;border-radius:10px;font-size:15px}
-@media (prefers-color-scheme: dark){.track .go{color:#06231e}}
-.track:hover .go{background:var(--teal-dark)}
-
-.how{margin-top:34px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-.how h2{font-size:19px;margin:0 0 12px}
-.how ol{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
-.how ol li{margin-bottom:8px}
-.how ol li b{color:var(--ink)}
-.note{font-size:13.5px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
-
-/* ---------- quiz ---------- */
-#quizView{display:none}
-.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 8px;flex-wrap:wrap}
-.quiz-head .meta{font-size:14px;color:var(--muted)}
-.quiz-head .meta b{color:var(--ink)}
-.quit{background:none;border:1px solid var(--line);border-radius:9px;padding:8px 16px;color:var(--muted);min-height:40px}
-.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:22px}
-.progress i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
-.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;box-shadow:var(--shadow)}
-.dim-tag{display:inline-block;font-size:13px;font-weight:700;color:var(--amber);background:var(--amber-soft);padding:4px 12px;border-radius:999px;margin-bottom:14px}
-.qtext{font-size:19px;line-height:1.7;margin:0 0 6px;font-weight:500}
-.qtext .word{font-size:26px;font-weight:700}
-.qhint{font-size:14px;color:var(--muted);margin:0 0 18px}
-.opts{display:grid;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;font-size:16.5px;min-height:54px;transition:border-color .12s, background .12s;color:var(--ink)}
-.opt .letter{flex:none;width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted)}
-.opt:hover{border-color:var(--teal)}
-.opt.picked{border-color:var(--teal);background:var(--teal-soft)}
-.opt.picked .letter{background:var(--teal);color:#fff}
-.opt.dunno{justify-content:center;color:var(--muted);border-style:dashed;font-size:15px}
-.opt.dunno.picked{border-color:var(--amber);background:var(--amber-soft);color:var(--ink)}
-.qnav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
-.btn{border:none;border-radius:11px;padding:12px 26px;font-weight:700;font-size:16px;min-height:48px}
-.btn-primary{background:var(--teal);color:#fff}
-@media (prefers-color-scheme: dark){.btn-primary{color:#06231e}}
-.btn-primary:disabled{opacity:.4;cursor:not-allowed}
-.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--muted)}
-
-/* ---------- report ---------- */
-#reportView{display:none}
-.report-hero{background:var(--teal);color:#fff;border-radius:var(--radius);padding:26px 22px;margin-top:10px}
-@media (prefers-color-scheme: dark){.report-hero{background:#14584e;color:#eafffa}}
-.report-hero .r-kicker{font-size:13px;font-weight:700;letter-spacing:.08em;opacity:.85}
-.report-hero h2{font-size:26px;margin:8px 0 6px;line-height:1.35}
-.report-hero p{margin:0;opacity:.92;font-size:15px}
-.big-nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-@media(max-width:560px){.big-nums{grid-template-columns:1fr}}
-.big-num{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.big-num .label{font-size:13px;color:var(--muted);font-weight:700}
-.big-num .value{font-size:30px;font-weight:900;margin:4px 0 2px}
-.big-num .value small{font-size:15px;font-weight:500;color:var(--muted)}
-.big-num .sub{font-size:13.5px;color:var(--muted)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:16px}
-.panel h3{font-size:18px;margin:0 0 4px}
-.panel .p-sub{font-size:14px;color:var(--muted);margin:0 0 16px}
-.bar-row{margin-bottom:16px}
-.bar-row:last-child{margin-bottom:0}
-.bar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:6px}
-.bar-top .dim-name{font-weight:700}
-.bar-top .dim-score{color:var(--muted);font-size:14px}
-.bar-top .dim-score b{color:var(--ink);font-size:16px}
-.bar{height:12px;background:var(--surface2);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--teal);width:0;transition:width .8s ease}
-.bar i.mid{background:var(--amber)}
-.bar i.low{background:var(--red)}
-.bar-verdict{font-size:13.5px;color:var(--muted);margin-top:5px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--muted);font-weight:700}
-td .w{font-weight:700;font-size:16px}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
-.tag-wrong{background:var(--red-soft);color:var(--red)}
-.tag-dunno{background:var(--amber-soft);color:var(--amber)}
-.all-right{font-size:15px;color:var(--green);background:var(--green-soft);border-radius:10px;padding:14px 16px}
-.plan-list{list-style:none;margin:0;padding:0}
-.plan-list li{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
-.plan-list li:last-child{border-bottom:none}
-.day{flex:none;width:52px;height:52px;border-radius:12px;background:var(--teal-soft);color:var(--teal);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.2}
-.day b{font-size:18px}
-.plan-list .pt{font-weight:700;font-size:15.5px}
-.plan-list .pd{font-size:14px;color:var(--muted)}
-.cta{background:var(--amber-soft);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:16px}
-.cta h3{margin:0 0 6px;font-size:18px}
-.cta p{margin:0 0 14px;font-size:14.5px;color:var(--muted)}
-.cta .row{display:flex;gap:10px;flex-wrap:wrap}
-.btn-amber{background:var(--amber);color:#fff;border:none;border-radius:11px;padding:12px 24px;font-weight:700;font-size:15.5px;min-height:48px}
-.btn-line{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:12px 22px;font-weight:700;font-size:15.5px;min-height:48px}
-.copied{font-size:13.5px;color:var(--green);font-weight:700;margin-top:10px;display:none}
-.report-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-footer{margin-top:44px;font-size:13px;color:var(--muted);text-align:center;line-height:1.8}
-</style>
-</head>
-<body>
-<div class="wrap">
-
-  <!-- ============ INTRO ============ -->
-  <section id="introView">
-    <div class="hero">
-      <span class="kicker">南京 · 双三冲刺 · 线下一对一前测</span>
-      <h1 class="serif">初三、高三词汇，<br>问题到底出在<span class="hl">哪一层</span>？</h1>
-      <p class="lead">这不是只给一个“词汇量数字”的测试。它按<strong>四个维度分开诊断</strong>：很多同学初中到高中掉队，不是因为词背得少，而是<strong>派生词、熟词生义和搭配</strong>的要求突然变了——先定位，再补，才不浪费冲刺时间。</p>
-      <div class="facts">
-        <span class="fact">演示版 <b>12 题</b></span>
-        <span class="fact">约 <b>4 分钟</b></span>
-        <span class="fact">每题可点 <b>「不认识」</b>，不靠猜</span>
-        <span class="fact">正式版 36 题 · 约 12 分钟</span>
-      </div>
-    </div>
-
-    <div class="tracks">
-      <button class="track" id="startJunior" type="button">
-        <p class="grade">初三</p>
-        <p class="exam">中考冲刺 · 目标词表约 1,600–1,800 词</p>
-        <ul>
-          <li>认词：核心词认不认得出来</li>
-          <li>拼写：首字母填空写不写得对</li>
-          <li>词形变化：派生与变形跟不跟得上</li>
-          <li>语境运用：放进句子会不会用</li>
-        </ul>
-        <span class="go">开始初三测评 →</span>
-      </button>
-      <button class="track" id="startSenior" type="button">
-        <p class="grade">高三</p>
-        <p class="exam">高考冲刺 · 目标词表约 3,500 词</p>
-        <ul>
-          <li>核心认词：高频学术词掌握度</li>
-          <li>熟词生义：老词的新义认不认得</li>
-          <li>同义替换与搭配：阅读同义改写跟不跟得上</li>
-          <li>语境语法与写作：能不能写进作文里</li>
-        </ul>
-        <span class="go">开始高三测评 →</span>
-      </button>
-    </div>
-
-    <div class="how">
-      <h2>测评怎么读这份报告</h2>
-      <ol>
-        <li><b>分维度计分，不混成一个总分。</b>四个维度分别出分，哪一维塌了，补哪里。</li>
-        <li><b>词汇量只给估算区间。</b>12 题演示版误差约 ±300 词，报告里会如实标注；正式版 36 题分层抽样后误差更小。</li>
-        <li><b>「不认识」单独统计。</b>选错和不认识是两种问题：前者是记混了，后者是没学过，补法完全不同。</li>
-        <li><b>报告 = 定位 + 错词清单 + 7 天计划。</b>测完直接知道接下来一周先干什么。</li>
-      </ol>
-      <p class="note">本页为演示版：题量、报告样式与正式版一致，分数为即时估算。正式版测评与一对一试听在南京线下进行，测完可约高老师当面解读报告。</p>
-    </div>
-  </section>
-
-  <!-- ============ QUIZ ============ -->
-  <section id="quizView">
-    <div class="quiz-head">
-      <span class="meta" id="quizMeta"></span>
-      <button class="quit" id="quitBtn" type="button">退出重选</button>
-    </div>
-    <div class="progress"><i id="progBar" style="width:0%"></i></div>
-    <div class="qcard">
-      <span class="dim-tag" id="dimTag"></span>
-      <p class="qtext" id="qText"></p>
-      <p class="qhint" id="qHint"></p>
-      <div class="opts" id="optsBox"></div>
-      <div class="qnav">
-        <button class="btn btn-ghost" id="prevBtn" type="button">← 上一题</button>
-        <button class="btn btn-primary" id="nextBtn" type="button" disabled>下一题</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ REPORT ============ -->
-  <section id="reportView">
-    <div class="report-hero">
-      <span class="r-kicker" id="rKicker">测评报告</span>
-      <h2 id="rTitle"></h2>
-      <p id="rSummary"></p>
-    </div>
-
-    <div class="big-nums">
-      <div class="big-num">
-        <div class="label">估算词汇量（演示版）</div>
-        <div class="value" id="rVocab"></div>
-        <div class="sub" id="rVocabSub"></div>
-      </div>
-      <div class="big-num">
-        <div class="label">总正确率</div>
-        <div class="value" id="rScore"></div>
-        <div class="sub" id="rScoreSub"></div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>四维诊断</h3>
-      <p class="p-sub">每个维度独立计分。最弱的一维，就是冲刺期性价比最高的提分点。</p>
-      <div id="barsBox"></div>
-    </div>
-
-    <div class="panel">
-      <h3>错词清单</h3>
-      <p class="p-sub">「答错」是记混了，要对比辨析；「不认识」是没学过，要先补进词表。两类分开处理。</p>
-      <div id="wrongBox"></div>
-    </div>
-
-    <div class="panel">
-      <h3>接下来 7 天先这样补</h3>
-      <p class="p-sub" id="planSub"></p>
-      <ul class="plan-list" id="planBox"></ul>
-    </div>
-
-    <div class="cta">
-      <h3>想让高老师当面解读这份报告？</h3>
-      <p>演示版只能定位到维度。正式版 36 题测评 + 试听课上，高老师会结合错词清单逐词过一遍，并按期末 / 模考时间倒排补漏计划。点下面按钮复制一句话，发私信即可预约。</p>
-      <div class="row">
-        <button class="btn-amber" id="copyBtn" type="button">复制预约留言</button>
-        <button class="btn-line" id="againBtn" type="button">再测一次</button>
-      </div>
-      <p class="copied" id="copiedTip">✓ 已复制，去私信粘贴发送就行</p>
-    </div>
-
-    <div class="report-actions">
-      <button class="btn btn-ghost" id="backHomeBtn" type="button">← 返回选年级</button>
-    </div>
-  </section>
-
-  <footer>
-    双三词汇测评 · 演示版 12 题<br>
-    词汇量为分层抽样估算，存在误差，不等同于精确词汇总量；正式版 36 题约 12 分钟。
-  </footer>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f7f9;color:#1f2430}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border-radius:16px;padding:22px 18px;box-shadow:0 2px 12px rgba(20,30,60,.06);margin-bottom:16px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 8px}
+.sub{color:#5b6472;font-size:14px;line-height:1.6}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.secondary{background:#eef2ff;color:#2563eb}
+.btn:disabled{background:#b9c6e4;cursor:default}
+.track{display:block;width:100%;text-align:left;padding:16px;border:2px solid #e3e8f2;border-radius:14px;background:#fff;font-size:16px;cursor:pointer;margin-top:12px}
+.track b{font-size:18px}.track span{display:block;color:#5b6472;font-size:13px;margin-top:4px}
+.progress{height:8px;background:#e3e8f2;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:#2563eb;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:#5b6472;font-size:13px}
+.stem{font-size:17px;line-height:1.7;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;border:2px solid #e3e8f2;border-radius:12px;background:#fff;font-size:16px;cursor:pointer;margin-top:10px}
+.opt.sel{border-color:#2563eb;background:#eef2ff}
+.opt.unknown{border-style:dashed;color:#5b6472}
+input[type=text],select{width:100%;padding:12px;border:2px solid #e3e8f2;border-radius:12px;font-size:16px;margin-top:8px;background:#fff}
+label.lab{display:block;font-size:14px;color:#39415a;margin-top:14px;font-weight:600}
+.nav{display:flex;gap:10px;margin-top:16px}.nav .btn{margin-top:0}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.grid button{width:34px;height:34px;border-radius:8px;border:1px solid #d5dce9;background:#fff;font-size:13px;cursor:pointer}
+.grid button.done{background:#dbe7ff;border-color:#2563eb}.grid button.cur{outline:2px solid #2563eb}
+.bar-row{margin:12px 0}.bar-top{display:flex;justify-content:space-between;font-size:14px}
+.bar{height:12px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%}
+.red{background:#e5484d}.yellow{background:#f5a524}.green{background:#30a46c}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;color:#fff;margin-left:6px}
+.wrong{border:1px solid #f0d9d9;background:#fff7f7;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.7}
+.wrong .q{font-weight:600}.wrong .mine{color:#c62f36}.wrong .right{color:#1c7c4d;font-weight:600}
+.wordlist{font-size:14px;line-height:1.9}
+.note{font-size:12px;color:#8a93a5;line-height:1.6;margin-top:14px}
+.err{color:#c62f36;font-size:14px;margin-top:10px}
+.ok{color:#1c7c4d;font-size:14px;margin-top:10px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#39415a;margin-top:14px;line-height:1.5}
+.check input{margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #edf0f5;padding:8px 6px;text-align:left;vertical-align:top}
+.hidden{display:none}
+</style></head>
+<body><div class="wrap">
+<div id="view-home">
+ <div class="card">
+  <h1>双三词汇测评</h1>
+  <p class="sub">南京双三英语 · 高老师。36 题、约 12 分钟：先定位孩子卡在哪一档，再分维度看丢分出在哪一类。交卷立刻能看错题回顾；完整报告（四维诊断、错词汇总、7 天计划）在家长留资后解锁。本测评为抽样估算，仅供学习定位，不承诺分数。</p>
+  <button class="track" onclick="start('chusan')"><b>初三 · 中考冲刺</b><span>认词 / 拼写 / 词形变化 / 语境运用</span></button>
+  <button class="track" onclick="start('gaosan')"><b>高三 · 高考冲刺</b><span>核心认词 / 熟词生义 / 同义替换与搭配 / 语境语法与写作</span></button>
+  <p class="note">不会的题请选「不认识」，猜对的题会让定位不准。答题中可以回看改答案。</p>
+ </div>
 </div>
-
+<div id="view-quiz" class="hidden">
+ <div class="card">
+  <div class="meta" id="q-meta"></div>
+  <div class="progress"><i id="q-bar"></i></div>
+  <div id="q-body"></div>
+  <div class="nav"><button class="btn secondary" id="btn-prev" onclick="prevQ()">上一题</button><button class="btn" id="btn-next" onclick="nextQ()">下一题</button></div>
+  <div class="grid" id="q-grid"></div>
+ </div>
+</div>
+<div id="view-report" class="hidden">
+ <div class="card"><div id="report-preview"></div><div id="report-full"></div></div>
+ <div class="card" id="lead-box">
+  <h2>解锁完整报告</h2>
+  <p class="sub">完整报告包含四维诊断图、错词汇总和按最弱维度生成的 7 天计划。请家长填写（未成年人信息由家长填写）：</p>
+  <label class="lab">孩子年级</label>
+  <select id="f-grade"><option value="">请选择</option><option>初三</option><option>高三</option><option>初二</option><option>高二</option><option>其他</option></select>
+  <label class="lab">学校所在区（南京）</label>
+  <select id="f-district"><option value="">请选择</option><option>鼓楼区</option><option>玄武区</option><option>秦淮区</option><option>建邺区</option><option>雨花台区</option><option>栖霞区</option><option>江宁区</option><option>浦口区</option><option>六合区</option><option>溧水区</option><option>高淳区</option><option>江北新区</option><option>南京以外</option></select>
+  <label class="lab">家长微信或手机号</label>
+  <input type="text" id="f-contact" placeholder="用于发送诊断建议" autocomplete="off">
+  <label class="check"><input type="checkbox" id="f-consent"><span>我同意高老师使用以上信息联系我发送测评诊断建议，不用于其他用途。</span></label>
+  <button class="btn" id="btn-lead" onclick="submitLead()">提交并解锁完整报告</button>
+  <div id="lead-msg"></div>
+  <div id="copy-box" class="hidden"><button class="btn secondary" onclick="copyMsg()">复制预约留言</button></div>
+ </div>
+ <button class="btn secondary" onclick="show('view-home')">重新测评</button>
+</div>
+</div>
 <script>
-var BANKS = {
-  junior: {
-    label: "初三", exam: "中考",
-    dims: ["认词", "拼写", "词形变化", "语境运用"],
-    dimDesc: {
-      "认词": "看到核心词能不能立刻反应出意思，决定阅读速度。",
-      "拼写": "首字母填空和书面表达里，拼写是硬失分点。",
-      "词形变化": "派生词和词形转换是中考单选、填空的拉分项。",
-      "语境运用": "词放进句子里会不会用，决定完形和写作得分。"
-    },
-    vocabBands: [
-      {min:11, range:"1,550 – 1,850", band:"冲刺稳固段"},
-      {min:8,  range:"1,250 – 1,550", band:"中上待补漏段"},
-      {min:5,  range:"950 – 1,250",  band:"基础待夯实段"},
-      {min:0,  range:"950 以下",     band:"急需系统补漏段"}
-    ],
-    questions: [
-      {dim:"认词", word:"achieve", q:'单词 <span class="word en">achieve</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["实现；达到","避免；躲开","出现；发生","同意；赞成"], ans:0, note:"achieve one's goal 实现目标"},
-      {dim:"认词", word:"environment", q:'单词 <span class="word en">environment</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["实验","环境","政府","发明"], ans:1, note:"protect the environment 保护环境"},
-      {dim:"认词", word:"necessary", q:'单词 <span class="word en">necessary</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["nervous 紧张的","普通的","必要的","可能的"], ans:2, note:"It is necessary to… 做……是必要的"},
-      {dim:"拼写", word:"success", q:'“成功”的英文单词是？', hint:"根据中文选出拼写完全正确的一项。", opts:["sucess","succes","success","sucsese"], ans:2, note:"success 名词；succeed 动词；successful 形容词"},
-      {dim:"拼写", word:"difficult", q:'“困难的”的英文单词是？', hint:"根据中文选出拼写完全正确的一项。", opts:["difficult","dificult","diffcult","difficut"], ans:0, note:"双 f、双 l 别漏：dif-fi-cult"},
-      {dim:"拼写", word:"important", q:'“重要的”的英文单词是？', hint:"根据中文选出拼写完全正确的一项。", opts:["importent","important","inportant","importan"], ans:1, note:"important；名词 importance"},
-      {dim:"词形变化", word:"interesting", q:'The book is so ______ that I can\u2019t put it down.', hint:"用 interest 的正确形式填空。", opts:["interest","interested","interesting","interestingly"], ans:2, note:"物作主语用 -ing：interesting；人用 -ed：interested"},
-      {dim:"词形变化", word:"decision", q:'You need to make a ______ before Friday.', hint:"用 decide 的正确形式填空。", opts:["decide","decision","decisive","decidedly"], ans:1, note:"make a decision 做决定（decide 的名词形式）"},
-      {dim:"词形变化", word:"carefully", q:'Please listen to the teacher ______ in class.', hint:"用 careful 的正确形式填空。", opts:["careful","carefully","careless","carefulness"], ans:1, note:"修饰动词 listen 用副词 carefully"},
-      {dim:"语境运用", word:"turn off", q:'Don\u2019t forget to ______ the lights when you leave the classroom.', hint:"选出语境中最合适的短语。", opts:["turn on","turn off","turn up","turn into"], ans:1, note:"turn off 关（电器/灯）；turn on 开"},
-      {dim:"语境运用", word:"proud of", q:'Her parents are ______ her progress this term.', hint:"选出语境中最合适的搭配。", opts:["proud of","afraid of","full of","tired of"], ans:0, note:"be proud of 以……为骄傲"},
-      {dim:"语境运用", word:"rest", q:'— I feel really tired after training.<br>— Why not ______ for a while?', hint:"选出语境中最合适的词。", opts:["to rest","resting","rest","rests"], ans:2, note:"Why not + 动词原形：Why not rest…?"}
-    ]
-  },
-  senior: {
-    label: "高三", exam: "高考",
-    dims: ["核心认词", "熟词生义", "同义替换与搭配", "语境语法与写作"],
-    dimDesc: {
-      "核心认词": "高考高频词认不全，阅读和完形会直接卡壳。",
-      "熟词生义": "阅读理解最爱考：老词换了新义，按旧义读就整句读反。",
-      "同义替换与搭配": "高考阅读大量同义改写，跟不上就找不到答案句。",
-      "语境语法与写作": "语法填空与读后续写拼的就是这一维：会用才得分。"
-    },
-    vocabBands: [
-      {min:11, range:"3,200 – 3,800", band:"冲刺稳固段"},
-      {min:8,  range:"2,600 – 3,200", band:"中上待补漏段"},
-      {min:5,  range:"2,000 – 2,600",  band:"基础待夯实段"},
-      {min:0,  range:"2,000 以下",     band:"急需系统补漏段"}
-    ],
-    questions: [
-      {dim:"核心认词", word:"consequence", q:'单词 <span class="word en">consequence</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["结果；后果","结论","便利","竞争"], ans:0, note:"as a consequence 因此；结果"},
-      {dim:"核心认词", word:"abundant", q:'单词 <span class="word en">abundant</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["抽象的","丰富的；充裕的","准确的","古代的"], ans:1, note:"abundant resources 丰富的资源"},
-      {dim:"核心认词", word:"hesitate", q:'单词 <span class="word en">hesitate</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["庆祝","估计","犹豫","处理"], ans:2, note:"hesitate to do sth 犹豫做某事"},
-      {dim:"熟词生义", word:"novel", q:'The team came up with a <span class="en">novel</span> approach to the problem.', hint:"句中 novel 不是“小说”，它在这里的意思是？", opts:["虚构的","新颖的；新奇的","冗长的","传统的"], ans:1, note:"novel 作形容词 = 新颖的（熟词生义高频考点）"},
-      {dim:"熟词生义", word:"address", q:'The professor will <span class="en">address</span> the conference tomorrow morning.', hint:"句中 address 不是“地址”，它在这里的意思是？", opts:["写地址","发表演讲；向……讲话","处理邮件","参观"], ans:1, note:"address 作动词 = 向……发表演讲"},
-      {dim:"熟词生义", word:"appreciate", q:'I would <span class="en">appreciate</span> it if you could reply as soon as possible.', hint:"句中 appreciate 在这里的意思是？", opts:["欣赏","提高价值","感激","理解"], ans:2, note:"I would appreciate it if… = 若能……我将感激不尽"},
-      {dim:"同义替换与搭配", word:"make use of", q:'Which phrase has the closest meaning to <span class="en">take advantage of</span>?', hint:"选出同义替换。", opts:["make use of","take part in","take care of","make fun of"], ans:0, note:"take advantage of = make use of 利用"},
-      {dim:"同义替换与搭配", word:"pose a threat to", q:'Air pollution poses a serious threat ______ public health.', hint:"选出正确的搭配介词。", opts:["for","with","to","against"], ans:2, note:"pose a threat to… 对……构成威胁"},
-      {dim:"同义替换与搭配", word:"account for", q:'Which is closest in meaning to <span class="en">make up 30% of the total</span> in a formal text?', hint:"选出更正式的同义表达。", opts:["account for 30%","put up 30%","take up with 30%","look up 30%"], ans:0, note:"account for 占（比例）；说明原因"},
-      {dim:"语境语法与写作", word:"it was … that", q:'It was in the library ______ I first met my best friend.', hint:"强调句型，选出正确选项。", opts:["which","where","that","when"], ans:2, note:"It was … that … 强调句，be 动词后固定用 that"},
-      {dim:"语境语法与写作", word:"founded", q:'______ in 1636, Harvard is one of the oldest universities in the US.', hint:"用 find 的正确非谓语形式填空（此处 find 意为“建立”）。", opts:["Founding","Founded","To found","Found"], ans:1, note:"Founded in 1636 = 建于1636年（过去分词作状语）"},
-      {dim:"语境语法与写作", word:"of great significance", q:'哪一句更适合写进高考作文结尾？', hint:"选出表达更高级、更正式的一项。", opts:["This thing is very, very important.","This is a very important thing for us.","It is of great significance to protect the environment.","Protect environment is so important thing."], ans:2, note:"be of great significance = 意义重大（写作升格表达）"}
-    ]
-  }
+const SUPABASE_URL = "https://qmyuzpedlhgwjqxiluug.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_YvJ0AFQIsFQXv-T3ohRJPw_HhY7jigy";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const BANK = {"chusan": [{"dim": "ren", "band": 1, "type": "choice", "stem": "The museum is free on Sundays. 句中 free 的意思是？", "options": ["免费的", "自由的", "空闲的", "释放"], "answer": 0, "word": "free", "meaning": "免费的", "example": "The museum is free on Sundays.", "id": "c1"}, {"dim": "ren", "band": 1, "type": "choice", "stem": "Can I ___ your pen? Mine is broken.", "options": ["lend", "borrow", "keep", "return"], "answer": 1, "word": "borrow", "meaning": "借（入）", "example": "Can I borrow your pen? Mine is broken.", "id": "c2"}, {"dim": "ren", "band": 1, "type": "choice", "stem": "She is proud of her son's progress. 句中 proud 的意思是？", "options": ["担心的", "自豪的", "惊讶的", "耐心的"], "answer": 1, "word": "proud", "meaning": "自豪的", "example": "She is proud of her son's progress.", "id": "c3"}, {"dim": "ren", "band": 1, "type": "choice", "stem": "The train will arrive at eight. 句中 arrive 的意思是？", "options": ["离开", "到达", "出发", "等待"], "answer": 1, "word": "arrive", "meaning": "到达", "example": "The train will arrive at eight.", "id": "c4"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "She made a decision to study harder. 句中 decision 的意思是？", "options": ["决定", "梦想", "计划表", "讨论"], "answer": 0, "word": "decision", "meaning": "决定", "example": "She made a decision to study harder.", "id": "c5"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "Take an umbrella. It is going to rain. 句中 umbrella 的意思是？", "options": ["外套", "雨伞", "帽子", "手套"], "answer": 1, "word": "umbrella", "meaning": "雨伞", "example": "Take an umbrella. It is going to rain.", "id": "c6"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "He is careful with his money. 句中 careful 的意思是？", "options": ["粗心的", "小心的；谨慎的", "大方的", "紧张的"], "answer": 1, "word": "careful", "meaning": "小心的；谨慎的", "example": "He is careful with his money.", "id": "c7"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "The river is very wide here. 句中 wide 的意思是？", "options": ["深的", "宽的", "长的", "急的"], "answer": 1, "word": "wide", "meaning": "宽的", "example": "The river is very wide here.", "id": "c8"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "The medicine has a strong effect. 句中 effect 的意思是？", "options": ["味道", "效果；影响", "价格", "颜色"], "answer": 1, "word": "effect", "meaning": "效果；影响", "example": "The medicine has a strong effect.", "id": "c9"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "She achieved her goal at last. 句中 achieved 的意思是？", "options": ["放弃了", "实现了；达到了", "忘记了", "改变了"], "answer": 1, "word": "achieve", "meaning": "实现；达到", "example": "She achieved her goal at last.", "id": "c10"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "The price of vegetables increased. 句中 increased 的意思是？", "options": ["下降了", "增加了", "消失了", "稳定了"], "answer": 1, "word": "increase", "meaning": "增加", "example": "The price of vegetables increased.", "id": "c11"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "He is familiar with this city. 句中 familiar 的意思是？", "options": ["陌生的", "熟悉的", "满意的", "害怕的"], "answer": 1, "word": "familiar", "meaning": "熟悉的", "example": "He is familiar with this city.", "id": "c12"}, {"dim": "pin", "band": 1, "type": "spell", "stem": "必要的", "sentence": "Sleep is n___ for health.", "answer": "necessary", "word": "necessary", "meaning": "必要的", "example": "Sleep is necessary for health.", "id": "c13"}, {"dim": "pin", "band": 1, "type": "spell", "stem": "环境", "sentence": "We should protect the e___.", "answer": "environment", "word": "environment", "meaning": "环境", "example": "We should protect the environment.", "id": "c14"}, {"dim": "pin", "band": 1, "type": "spell", "stem": "分开；单独的", "sentence": "Please s___ the two groups.", "answer": "separate", "word": "separate", "meaning": "分开；单独的", "example": "Please separate the two groups.", "id": "c15"}, {"dim": "pin", "band": 1, "type": "spell", "stem": "图书馆", "sentence": "There are many books in the l___.", "answer": "library", "word": "library", "meaning": "图书馆", "example": "There are many books in the library.", "id": "c16"}, {"dim": "pin", "band": 2, "type": "spell", "stem": "蔬菜", "sentence": "Eat more v___ every day.", "answer": "vegetable", "word": "vegetable", "meaning": "蔬菜", "example": "Eat more vegetables every day.", "id": "c17"}, {"dim": "pin", "band": 2, "type": "spell", "stem": "星期三", "sentence": "We have a meeting on W___.", "answer": "Wednesday", "word": "Wednesday", "meaning": "星期三", "example": "We have a meeting on Wednesday.", "id": "c18"}, {"dim": "pin", "band": 2, "type": "spell", "stem": "知识", "sentence": "Reading gives us k___.", "answer": "knowledge", "word": "knowledge", "meaning": "知识", "example": "Reading gives us knowledge.", "id": "c19"}, {"dim": "pin", "band": 2, "type": "spell", "stem": "药；医学", "sentence": "Take this m___ twice a day.", "answer": "medicine", "word": "medicine", "meaning": "药", "example": "Take this medicine twice a day.", "id": "c20"}, {"dim": "pin", "band": 3, "type": "spell", "stem": "锻炼；练习", "sentence": "Morning e___ is good for us.", "answer": "exercise", "word": "exercise", "meaning": "锻炼；练习", "example": "Morning exercise is good for us.", "id": "c21"}, {"dim": "pin", "band": 3, "type": "spell", "stem": "美丽的", "sentence": "What a b___ garden!", "answer": "beautiful", "word": "beautiful", "meaning": "美丽的", "example": "What a beautiful garden!", "id": "c22"}, {"dim": "pin", "band": 3, "type": "spell", "stem": "二月", "sentence": "The term starts in F___.", "answer": "February", "word": "February", "meaning": "二月", "example": "The term starts in February.", "id": "c23"}, {"dim": "pin", "band": 3, "type": "spell", "stem": "科学", "sentence": "S___ is my favourite subject.", "answer": "science", "word": "science", "meaning": "科学", "example": "Science is my favourite subject.", "id": "c24"}, {"dim": "xing", "band": 1, "type": "choice", "stem": "He was ___ (surprise) at the news.", "options": ["surprise", "surprising", "surprised", "surprises"], "answer": 2, "word": "surprised", "meaning": "吃惊的", "example": "He was surprised at the news.", "id": "c25"}, {"dim": "xing", "band": 1, "type": "choice", "stem": "She speaks English ___ (fluent).", "options": ["fluent", "fluently", "fluence", "fluentness"], "answer": 1, "word": "fluently", "meaning": "流利地", "example": "She speaks English fluently.", "id": "c26"}, {"dim": "xing", "band": 1, "type": "choice", "stem": "Making the ___ (decide) was not easy.", "options": ["decide", "decided", "decision", "decisive"], "answer": 2, "word": "decision", "meaning": "决定", "example": "Making the decision was not easy.", "id": "c27"}, {"dim": "xing", "band": 1, "type": "choice", "stem": "He ___ (go) to school by bus every day.", "options": ["go", "goes", "going", "gone"], "answer": 1, "word": "goes", "meaning": "去（第三人称单数）", "example": "He goes to school by bus every day.", "id": "c28"}, {"dim": "xing", "band": 2, "type": "choice", "stem": "There are many ___ (child) in the park.", "options": ["childs", "children", "childes", "child"], "answer": 1, "word": "children", "meaning": "孩子们", "example": "There are many children in the park.", "id": "c29"}, {"dim": "xing", "band": 2, "type": "choice", "stem": "This book is ___ (interesting) than that one.", "options": ["interesting", "more interesting", "most interesting", "interestinger"], "answer": 1, "word": "more interesting", "meaning": "更有趣的", "example": "This book is more interesting than that one.", "id": "c30"}, {"dim": "xing", "band": 2, "type": "choice", "stem": "She runs ___ (fast) than me.", "options": ["fast", "faster", "fastest", "fastly"], "answer": 1, "word": "faster", "meaning": "更快地", "example": "She runs faster than me.", "id": "c31"}, {"dim": "xing", "band": 2, "type": "choice", "stem": "Be ___ (care) when you cross the road.", "options": ["care", "careful", "carefully", "caring"], "answer": 1, "word": "careful", "meaning": "小心的", "example": "Be careful when you cross the road.", "id": "c32"}, {"dim": "xing", "band": 3, "type": "choice", "stem": "He is ___ (interest) in music.", "options": ["interest", "interested", "interesting", "interests"], "answer": 1, "word": "interested", "meaning": "感兴趣的", "example": "He is interested in music.", "id": "c33"}, {"dim": "xing", "band": 3, "type": "choice", "stem": "The ___ (invent) changed people's life.", "options": ["invent", "invention", "inventor", "invented"], "answer": 1, "word": "invention", "meaning": "发明", "example": "The invention changed people's life.", "id": "c34"}, {"dim": "xing", "band": 3, "type": "choice", "stem": "It rained ___ (heavy) last night.", "options": ["heavy", "heavily", "heaviness", "heavier"], "answer": 1, "word": "heavily", "meaning": "猛烈地；大量地", "example": "It rained heavily last night.", "id": "c35"}, {"dim": "xing", "band": 3, "type": "choice", "stem": "He won the ___ (compete) at last.", "options": ["compete", "competition", "competitor", "competing"], "answer": 1, "word": "competition", "meaning": "比赛；竞争", "example": "He won the competition at last.", "id": "c36"}, {"dim": "jing", "band": 1, "type": "choice", "stem": "The soup is too hot. Wait for it to ___ down.", "options": ["cool", "calm", "close", "clean"], "answer": 0, "word": "cool down", "meaning": "冷却", "example": "Wait for the soup to cool down.", "id": "c37"}, {"dim": "jing", "band": 1, "type": "choice", "stem": "He apologized ___ being late.", "options": ["to", "for", "with", "of"], "answer": 1, "word": "apologize for", "meaning": "为……道歉", "example": "He apologized for being late.", "id": "c38"}, {"dim": "jing", "band": 1, "type": "choice", "stem": "Plastic bags cause pollution, so ___ bags are a better choice.", "options": ["reusable", "useless", "harmful", "common"], "answer": 0, "word": "reusable", "meaning": "可重复使用的", "example": "Reusable bags are a better choice.", "id": "c39"}, {"dim": "jing", "band": 1, "type": "choice", "stem": "He is good ___ English.", "options": ["at", "in", "on", "for"], "answer": 0, "word": "be good at", "meaning": "擅长", "example": "He is good at English.", "id": "c40"}, {"dim": "jing", "band": 2, "type": "choice", "stem": "She spent two hours ___ her homework.", "options": ["do", "to do", "doing", "did"], "answer": 2, "word": "spend time doing", "meaning": "花时间做某事", "example": "She spent two hours doing her homework.", "id": "c41"}, {"dim": "jing", "band": 2, "type": "choice", "stem": "The movie is ___ interesting that everyone likes it.", "options": ["so", "such", "very", "too"], "answer": 0, "word": "so...that", "meaning": "如此……以至于", "example": "The movie is so interesting that everyone likes it.", "id": "c42"}, {"dim": "jing", "band": 2, "type": "choice", "stem": "___ it rained heavily, they still went out.", "options": ["Because", "Although", "If", "Unless"], "answer": 1, "word": "although", "meaning": "虽然", "example": "Although it rained heavily, they still went out.", "id": "c43"}, {"dim": "jing", "band": 2, "type": "choice", "stem": "He prefers tea ___ coffee.", "options": ["than", "to", "with", "from"], "answer": 1, "word": "prefer...to...", "meaning": "比起……更喜欢", "example": "He prefers tea to coffee.", "id": "c44"}, {"dim": "jing", "band": 3, "type": "choice", "stem": "The doctor told him to give ___ smoking.", "options": ["up", "in", "out", "away"], "answer": 0, "word": "give up", "meaning": "放弃", "example": "The doctor told him to give up smoking.", "id": "c45"}, {"dim": "jing", "band": 3, "type": "choice", "stem": "She is looking forward ___ the trip.", "options": ["for", "to", "at", "with"], "answer": 1, "word": "look forward to", "meaning": "期待", "example": "She is looking forward to the trip.", "id": "c46"}, {"dim": "jing", "band": 3, "type": "choice", "stem": "The book ___ by Lu Xun is famous.", "options": ["wrote", "was written", "writes", "write"], "answer": 1, "word": "be written", "meaning": "被写", "example": "The book was written by Lu Xun.", "id": "c47"}, {"dim": "jing", "band": 3, "type": "choice", "stem": "Turn ___ the TV. It is too loud.", "options": ["on", "up", "down", "over"], "answer": 2, "word": "turn down", "meaning": "调低（音量）", "example": "Turn down the TV. It is too loud.", "id": "c48"}], "gaosan": [{"dim": "ren", "band": 1, "type": "choice", "stem": "The new policy will affect thousands of families. 句中 affect 的意思是？", "options": ["影响", "接受", "避免", "吸引"], "answer": 0, "word": "affect", "meaning": "影响", "example": "The new policy will affect thousands of families.", "id": "g1"}, {"dim": "ren", "band": 1, "type": "choice", "stem": "She has a positive attitude towards difficulties. 句中 attitude 的意思是？", "options": ["能力", "态度", "注意", "机会"], "answer": 1, "word": "attitude", "meaning": "态度", "example": "She has a positive attitude towards difficulties.", "id": "g2"}, {"dim": "ren", "band": 1, "type": "choice", "stem": "The bridge connects the two villages. 句中 connect 的意思是？", "options": ["收集", "连接", "比较", "控制"], "answer": 1, "word": "connect", "meaning": "连接", "example": "The bridge connects the two villages.", "id": "g3"}, {"dim": "ren", "band": 1, "type": "choice", "stem": "The meeting was brief but useful. 句中 brief 的意思是？", "options": ["漫长的", "简短的", "正式的", "无聊的"], "answer": 1, "word": "brief", "meaning": "简短的", "example": "The meeting was brief but useful.", "id": "g4"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "She is aware of the risk. 句中 aware 的意思是？", "options": ["害怕的", "意识到的", "满意的", "负责的"], "answer": 1, "word": "aware", "meaning": "意识到的", "example": "She is aware of the risk.", "id": "g5"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "The method is effective. 句中 effective 的意思是？", "options": ["有效的", "复杂的", "昂贵的", "临时的"], "answer": 0, "word": "effective", "meaning": "有效的", "example": "The method is effective.", "id": "g6"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "He tends to forget names. 句中 tends 的意思是？", "options": ["拒绝", "倾向于", "假装", "尝试"], "answer": 1, "word": "tend to", "meaning": "倾向于", "example": "He tends to forget names.", "id": "g7"}, {"dim": "ren", "band": 2, "type": "choice", "stem": "The evidence is clear. 句中 evidence 的意思是？", "options": ["证据", "结论", "建议", "理由"], "answer": 0, "word": "evidence", "meaning": "证据", "example": "The evidence is clear.", "id": "g8"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "The policy was implemented last year. 句中 implemented 的意思是？", "options": ["讨论了", "实施了", "取消了", "批评了"], "answer": 1, "word": "implement", "meaning": "实施", "example": "The policy was implemented last year.", "id": "g9"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "She made a considerable effort. 句中 considerable 的意思是？", "options": ["微小的", "相当大的", "突然的", "无谓的"], "answer": 1, "word": "considerable", "meaning": "相当大的", "example": "She made a considerable effort.", "id": "g10"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "The data is reliable. 句中 reliable 的意思是？", "options": ["可靠的", "最新的", "复杂的", "公开的"], "answer": 0, "word": "reliable", "meaning": "可靠的", "example": "The data is reliable.", "id": "g11"}, {"dim": "ren", "band": 3, "type": "choice", "stem": "He was reluctant to speak in public. 句中 reluctant 的意思是？", "options": ["渴望的", "不情愿的", "习惯的", "准备好的"], "answer": 1, "word": "reluctant", "meaning": "不情愿的", "example": "He was reluctant to speak in public.", "id": "g12"}, {"dim": "sheng", "band": 1, "type": "choice", "stem": "The government addressed the problem of air pollution. 句中 addressed 的意思是？", "options": ["写地址", "处理", "演讲", "称呼"], "answer": 1, "word": "address", "meaning": "处理（问题）", "example": "The government addressed the problem of air pollution.", "id": "g13"}, {"dim": "sheng", "band": 1, "type": "choice", "stem": "It was a novel idea that no one had tried before. 句中 novel 的意思是？", "options": ["小说的", "新颖的", "漫长的", "奇怪的"], "answer": 1, "word": "novel", "meaning": "新颖的", "example": "It was a novel idea.", "id": "g14"}, {"dim": "sheng", "band": 1, "type": "choice", "stem": "He gave me some sound advice. 句中 sound 的意思是？", "options": ["声音的", "可靠的", "响亮的", "健康的"], "answer": 1, "word": "sound", "meaning": "可靠的；明智的", "example": "He gave me some sound advice.", "id": "g15"}, {"dim": "sheng", "band": 1, "type": "choice", "stem": "Please book a table for two. 句中 book 的意思是？", "options": ["书", "预订", "记录", "阅读"], "answer": 1, "word": "book", "meaning": "预订", "example": "Please book a table for two.", "id": "g16"}, {"dim": "sheng", "band": 2, "type": "choice", "stem": "He missed the last train. 句中 missed 的意思是？", "options": ["想念", "错过", "击中", "躲开"], "answer": 1, "word": "miss", "meaning": "错过", "example": "He missed the last train.", "id": "g17"}, {"dim": "sheng", "band": 2, "type": "choice", "stem": "She wears a light coat in spring. 句中 light 的意思是？", "options": ["明亮的", "轻的", "浅色的", "轻松的"], "answer": 1, "word": "light", "meaning": "轻的", "example": "She wears a light coat in spring.", "id": "g18"}, {"dim": "sheng", "band": 2, "type": "choice", "stem": "They sat on the bank of the river. 句中 bank 的意思是？", "options": ["银行", "河岸", "堤坝", "储蓄"], "answer": 1, "word": "bank", "meaning": "河岸", "example": "They sat on the bank of the river.", "id": "g19"}, {"dim": "sheng", "band": 2, "type": "choice", "stem": "He runs a small company. 句中 runs 的意思是？", "options": ["跑", "经营", "运行", "流动"], "answer": 1, "word": "run", "meaning": "经营", "example": "He runs a small company.", "id": "g20"}, {"dim": "sheng", "band": 3, "type": "choice", "stem": "The film was a great hit. 句中 hit 的意思是？", "options": ["打击", "成功；热门作品", "点击", "碰撞"], "answer": 1, "word": "hit", "meaning": "成功；热门作品", "example": "The film was a great hit.", "id": "g21"}, {"dim": "sheng", "band": 3, "type": "choice", "stem": "Please charge my phone. 句中 charge 的意思是？", "options": ["收费", "充电", "指控", "冲锋"], "answer": 1, "word": "charge", "meaning": "充电", "example": "Please charge my phone.", "id": "g22"}, {"dim": "sheng", "band": 3, "type": "choice", "stem": "He has a cold. 句中 cold 的意思是？", "options": ["寒冷", "感冒", "冷漠", "冰凉"], "answer": 1, "word": "cold", "meaning": "感冒", "example": "He has a cold.", "id": "g23"}, {"dim": "sheng", "band": 3, "type": "choice", "stem": "We need to plant more trees. 句中 plant 的意思是？", "options": ["植物", "种植", "工厂", "安置"], "answer": 1, "word": "plant", "meaning": "种植", "example": "We need to plant more trees.", "id": "g24"}, {"dim": "ti", "band": 1, "type": "choice", "stem": "There was a significant increase in prices. significant 最接近？", "options": ["slight", "considerable", "sudden", "special"], "answer": 1, "word": "significant", "meaning": "显著的", "example": "There was a significant increase in prices.", "id": "g25"}, {"dim": "ti", "band": 1, "type": "choice", "stem": "The result was inevitable. inevitable 最接近？", "options": ["avoidable", "unavoidable", "invisible", "invaluable"], "answer": 1, "word": "inevitable", "meaning": "不可避免的", "example": "The result was inevitable.", "id": "g26"}, {"dim": "ti", "band": 1, "type": "choice", "stem": "Children are exposed ___ too much screen time.", "options": ["with", "to", "for", "from"], "answer": 1, "word": "be exposed to", "meaning": "暴露于；接触", "example": "Children are exposed to too much screen time.", "id": "g27"}, {"dim": "ti", "band": 1, "type": "choice", "stem": "He is capable ___ doing the job alone.", "options": ["for", "of", "with", "to"], "answer": 1, "word": "be capable of", "meaning": "有能力做", "example": "He is capable of doing the job alone.", "id": "g28"}, {"dim": "ti", "band": 2, "type": "choice", "stem": "She is familiar ___ the rules.", "options": ["to", "with", "for", "about"], "answer": 1, "word": "be familiar with", "meaning": "熟悉", "example": "She is familiar with the rules.", "id": "g29"}, {"dim": "ti", "band": 2, "type": "choice", "stem": "The plan consists ___ three parts.", "options": ["with", "of", "in", "from"], "answer": 1, "word": "consist of", "meaning": "由……组成", "example": "The plan consists of three parts.", "id": "g30"}, {"dim": "ti", "band": 2, "type": "choice", "stem": "He succeeded ___ passing the exam.", "options": ["on", "in", "at", "for"], "answer": 1, "word": "succeed in", "meaning": "成功做到", "example": "He succeeded in passing the exam.", "id": "g31"}, {"dim": "ti", "band": 2, "type": "choice", "stem": "The price of oil rose sharply. rose 最接近？", "options": ["fell", "increased", "remained", "dropped"], "answer": 1, "word": "rise", "meaning": "上升", "example": "The price of oil rose sharply.", "id": "g32"}, {"dim": "ti", "band": 3, "type": "choice", "stem": "He is responsible ___ the whole project.", "options": ["to", "for", "with", "of"], "answer": 1, "word": "be responsible for", "meaning": "对……负责", "example": "He is responsible for the whole project.", "id": "g33"}, {"dim": "ti", "band": 3, "type": "choice", "stem": "She takes pride ___ her work.", "options": ["on", "in", "at", "with"], "answer": 1, "word": "take pride in", "meaning": "以……为傲", "example": "She takes pride in her work.", "id": "g34"}, {"dim": "ti", "band": 3, "type": "choice", "stem": "His idea is similar ___ mine.", "options": ["with", "to", "as", "from"], "answer": 1, "word": "be similar to", "meaning": "与……相似", "example": "His idea is similar to mine.", "id": "g35"}, {"dim": "ti", "band": 3, "type": "choice", "stem": "He was accused ___ stealing the money.", "options": ["for", "of", "with", "to"], "answer": 1, "word": "be accused of", "meaning": "被指控", "example": "He was accused of stealing the money.", "id": "g36"}, {"dim": "xie", "band": 1, "type": "choice", "stem": "___ with difficulties, he kept trying.", "options": ["Face", "Facing", "Faced", "To face"], "answer": 2, "word": "Faced with", "meaning": "面对（过去分词作状语）", "example": "Faced with difficulties, he kept trying.", "id": "g37"}, {"dim": "xie", "band": 1, "type": "choice", "stem": "The report must ___ by Friday.", "options": ["finish", "be finished", "finishing", "finished"], "answer": 1, "word": "be finished", "meaning": "被完成（被动语态）", "example": "The report must be finished by Friday.", "id": "g38"}, {"dim": "xie", "band": 1, "type": "choice", "stem": "正式写作中替换 very important 最合适的是？", "options": ["crucial", "big", "nice", "real"], "answer": 0, "word": "crucial", "meaning": "至关重要的", "example": "Reading is crucial for students.", "id": "g39"}, {"dim": "xie", "band": 1, "type": "choice", "stem": "___ the heavy rain, the match continued.", "options": ["Despite", "Because", "Unless", "Since"], "answer": 0, "word": "despite", "meaning": "尽管", "example": "Despite the heavy rain, the match continued.", "id": "g40"}, {"dim": "xie", "band": 2, "type": "choice", "stem": "The book ___ in 1990.", "options": ["published", "was published", "publishes", "publish"], "answer": 1, "word": "was published", "meaning": "被出版", "example": "The book was published in 1990.", "id": "g41"}, {"dim": "xie", "band": 2, "type": "choice", "stem": "It is important ___ students to read widely.", "options": ["of", "for", "to", "with"], "answer": 1, "word": "It is important for sb to do", "meaning": "对某人来说做某事重要", "example": "It is important for students to read widely.", "id": "g42"}, {"dim": "xie", "band": 2, "type": "choice", "stem": "He suggested ___ early the next morning.", "options": ["leave", "leaving", "to leave", "left"], "answer": 1, "word": "suggest doing", "meaning": "建议做某事", "example": "He suggested leaving early.", "id": "g43"}, {"dim": "xie", "band": 2, "type": "choice", "stem": "The more you read, ___ you will learn.", "options": ["more", "the more", "most", "much"], "answer": 1, "word": "the more...the more", "meaning": "越……越……", "example": "The more you read, the more you will learn.", "id": "g44"}, {"dim": "xie", "band": 3, "type": "choice", "stem": "She is the girl ___ won the first prize.", "options": ["which", "who", "whom", "whose"], "answer": 1, "word": "who", "meaning": "（定语从句关系代词）", "example": "She is the girl who won the first prize.", "id": "g45"}, {"dim": "xie", "band": 3, "type": "choice", "stem": "___ his homework, he went out to play.", "options": ["Finish", "Having finished", "Finished", "To finish"], "answer": 1, "word": "Having finished", "meaning": "做完之后（完成式）", "example": "Having finished his homework, he went out to play.", "id": "g46"}, {"dim": "xie", "band": 3, "type": "choice", "stem": "正式写作中替换 a lot of 最合适的是？", "options": ["numerous", "lots", "tons of", "plenty"], "answer": 0, "word": "numerous", "meaning": "许多的", "example": "Numerous studies show the same result.", "id": "g47"}, {"dim": "xie", "band": 3, "type": "choice", "stem": "Only when he arrived ___ the meeting begin.", "options": ["the meeting did", "did", "does", "had"], "answer": 1, "word": "did", "meaning": "（倒装句助动词）", "example": "Only when he arrived did the meeting begin.", "id": "g48"}]};
+const DIMS = {
+ chusan:{ren:"认词",pin:"拼写",xing:"词形变化",jing:"语境运用"},
+ gaosan:{ren:"核心认词",sheng:"熟词生义",ti:"同义替换与搭配",xie:"语境语法与写作"}
 };
-
-var PLAN_TIPS = {
-  "认词": {t:"认词先行：高频词过筛", d:"用中考词表按“认识 / 模糊 / 不认识”三档过一遍，只攻模糊和不认识的，每天 30 个，遮中文自测。"},
-  "拼写": {t:"拼写专练：音节拆分 + 默写", d:"把错词按音节拆开读，再默写；每天 15 分钟，专攻首字母填空高频词，写错立刻订正三遍。"},
-  "词形变化": {t:"词形变化：一个词背一串", d:"以词族为单位记：decide–decision–decisive。每天一组词族，造句各一个，重点盯名词后缀 -tion / -ness / -ity。"},
-  "语境运用": {t:"语境运用：短语回句子里练", d:"错掉的短语不要孤立背，每个放回一个真题句子里读三遍，再自己仿写一句。"},
-  "核心认词": {t:"核心认词：高考高频词过筛", d:"用 3500 词表三档过筛，只攻模糊与不认识的，每天 40 个，结合阅读真题例句记。"},
-  "熟词生义": {t:"熟词生义：专攻“一词多义”清单", d:"把 novel、address、appreciate 这类高频熟词生义整理成对照表，每天 10 个，全部放进真题原句里辨义。"},
-  "同义替换与搭配": {t:"同义替换：做题时顺手建替换库", d:"每做一篇阅读，把题干与原文的同义替换成对抄下来，每天复盘 5 组；搭配按“动词+介词”成块记。"},
-  "语境语法与写作": {t:"语法与写作：错题归型 + 句子升格", d:"语法填空错题按考点归类重做；写作每天仿写 2 个升格句式（如 be of great significance），写进自己的作文模板。"}
+const DIM_LOSS = {
+ chusan:{ren:"阅读、完形看不懂生词",pin:"填空、写作拼写丢分",xing:"语法填空、阅读填空丢分",jing:"首字母、完形、任务型阅读丢分"},
+ gaosan:{ren:"阅读生词密度高、读得慢",sheng:"阅读、完形把熟词按常见义误判",ti:"阅读推理、七选五替换判断丢分",xie:"语法填空、应用文、读后续写语言丢分"}
 };
+const PLANS = {
+ chusan:{
+  ren:["第1-2天：过基础层高频词，每天40个新词+20个复习，只认词义。","第3-4天：把生词放进句子里认，每天做2篇短阅读圈生词。","第5-7天：混合复习本周生词，用网站错词本自测一遍。"],
+  pin:["第1-2天：每天听写20个高频词，错的抄3遍并标出错字母。","第3-4天：专练易错拼写（双写、silent e、-tion 结尾）。","第5-7天：用错词本拼写自测，连续两天全对才过关。"],
+  xing:["第1-2天：过动词时态与单复数，每天15道给词填空。","第3-4天：专练派生词（-tion/-ly/-ful）和比较级。","第5-7天：做2套语法填空真题，只复盘词形类错题。"],
+  jing:["第1-2天：每天1篇完形，只看搭配和固定短语错题。","第3-4天：首字母专项：先判词性再填词，每天10空。","第5-7天：任务型阅读限时练，复盘语境类错题。"]
+ },
+ gaosan:{
+  ren:["第1-2天：过2000层核心词，每天60个新词+30个复习。","第3-4天：3000层词放进阅读句子里认，每天2篇阅读。","第5-7天：错词本清零式复习，3500层只认高频。"],
+  sheng:["第1-2天：整理30个高频多义词的生僻义，每天背15个。","第3-4天：完形里专找熟词生义陷阱，每天1篇。","第5-7天：把错过的生义写成例句卡，睡前过一遍。"],
+  ti:["第1-2天：每天20组同义替换，读句子选替换词。","第3-4天：动词+介词搭配专项，每天25组。","第5-7天：七选五限时练，复盘替换判断错题。"],
+  xie:["第1-2天：非谓语与被动语态专项，每天15道语法填空。","第3-4天：写作升格词替换练习，每天改写5个句子。","第5-7天：限时写1篇应用文，用上本周升格词。"]
+ }
+};
+let track=null, quiz=[], answers={}, cur=0, startTime=0, result=null, submitted=false;
 
-var state = { track:null, idx:0, answers:[] };
-
-function $(id){ return document.getElementById(id); }
-function show(view){
-  $("introView").style.display = view==="intro" ? "block":"none";
-  $("quizView").style.display = view==="quiz" ? "block":"none";
-  $("reportView").style.display = view==="report" ? "block":"none";
-  window.scrollTo({top:0, behavior:"smooth"});
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pickQuiz(t){
+ const bank=BANK[t], dims=Object.keys(DIMS[t]); let out=[];
+ dims.forEach(d=>{
+   const qs=bank.filter(q=>q.dim===d);
+   if(d==="ren"){ [1,2,3].forEach(b=>{ out=out.concat(shuffle(qs.filter(q=>q.band===b)).slice(0,3)); }); }
+   else out=out.concat(shuffle(qs).slice(0,9));
+ });
+ return shuffle(out);
 }
-
-function startQuiz(track){
-  state.track = track; state.idx = 0;
-  state.answers = BANKS[track].questions.map(function(){ return null; });
-  show("quiz"); renderQ();
-}
-
+function show(id){["view-home","view-quiz","view-report"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));window.scrollTo(0,0);}
+function start(t){track=t;quiz=pickQuiz(t);answers={};cur=0;submitted=false;startTime=Date.now();show("view-quiz");renderQ();}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function renderQ(){
-  var bank = BANKS[state.track], q = bank.questions[state.idx];
-  var total = bank.questions.length;
-  $("quizMeta").innerHTML = "<b>" + bank.label + " · " + bank.exam + "冲刺</b>　第 " + (state.idx+1) + " / " + total + " 题";
-  $("progBar").style.width = ((state.idx)/total*100) + "%";
-  $("dimTag").textContent = "维度：" + q.dim;
-  $("qText").innerHTML = q.q;
-  $("qHint").textContent = q.hint;
-  var box = $("optsBox"); box.innerHTML = "";
-  var letters = ["A","B","C","D"];
-  q.opts.forEach(function(opt, i){
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "opt" + (state.answers[state.idx]===i ? " picked":"");
-    b.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + opt + '</span>';
-    b.addEventListener("click", function(){ pick(i); });
-    box.appendChild(b);
-  });
-  var d = document.createElement("button");
-  d.type = "button"; d.className = "opt dunno" + (state.answers[state.idx]==="x" ? " picked":"");
-  d.textContent = "🤔 不认识 / 没把握 —— 不猜，选这个";
-  d.addEventListener("click", function(){ pick("x"); });
-  box.appendChild(d);
-  $("prevBtn").style.visibility = state.idx===0 ? "hidden":"visible";
-  $("nextBtn").textContent = state.idx===total-1 ? "提交，查看报告 →" : "下一题 →";
-  $("nextBtn").disabled = state.answers[state.idx]===null;
+ const q=quiz[cur];
+ document.getElementById("q-meta").innerHTML=`<span>第 ${cur+1} / ${quiz.length} 题 · ${DIMS[track][q.dim]}</span><span>已答 ${Object.keys(answers).length}</span>`;
+ document.getElementById("q-bar").style.width=((cur+1)/quiz.length*100)+"%";
+ let h=`<div class="stem">${esc(q.stem)}</div>`;
+ if(q.type==="spell"){
+   h+=`<div class="sub">例句：${esc(q.sentence)}（首字母已给出）</div>`;
+   const v=answers[q.id]&&answers[q.id]!=="unknown"?answers[q.id]:"";
+   h+=`<input type="text" id="spell-input" placeholder="输入英文单词" autocomplete="off" autocapitalize="none" value="${esc(v)}">`;
+   h+=`<button class="opt unknown ${answers[q.id]==="unknown"?"sel":""}" onclick="setUnknown()">不认识</button>`;
+ } else {
+   q.options.forEach((o,i)=>{ h+=`<button class="opt ${answers[q.id]===i?"sel":""}" onclick="setAns(${i})">${"ABCD"[i]}. ${esc(o)}</button>`; });
+   h+=`<button class="opt unknown ${answers[q.id]==="unknown"?"sel":""}" onclick="setUnknown()">不认识</button>`;
+ }
+ document.getElementById("q-body").innerHTML=h;
+ const inp=document.getElementById("spell-input");
+ if(inp){ inp.addEventListener("input",()=>{ const v=inp.value.trim(); if(v) answers[q.id]=v; else delete answers[q.id]; renderGrid(); }); }
+ document.getElementById("btn-prev").disabled=cur===0;
+ document.getElementById("btn-next").textContent=cur===quiz.length-1?"交卷看报告":"下一题";
+ renderGrid();
 }
-
-function pick(v){ state.answers[state.idx] = v; renderQ(); }
-
-function finish(){
-  var bank = BANKS[state.track];
-  var perDim = {}, wrong = [], correct = 0, dunno = 0;
-  bank.dims.forEach(function(d){ perDim[d] = {right:0, total:0}; });
-  bank.questions.forEach(function(q, i){
-    perDim[q.dim].total++;
-    var a = state.answers[i];
-    if(a === q.ans){ perDim[q.dim].right++; correct++; }
-    else {
-      if(a === "x") dunno++;
-      wrong.push({q:q, picked: a==="x" ? null : q.opts[a], type: a==="x" ? "dunno":"wrong"});
-    }
-  });
-  var total = bank.questions.length;
-  var band = bank.vocabBands.find(function(b){ return correct >= b.min; }) || bank.vocabBands[bank.vocabBands.length-1];
-  var weakest = bank.dims.slice().sort(function(a,b){ return (perDim[a].right/perDim[a].total) - (perDim[b].right/perDim[b].total); })[0];
-  var strongest = bank.dims.slice().sort(function(a,b){ return (perDim[b].right/perDim[b].total) - (perDim[a].right/perDim[a].total); })[0];
-
-  $("rKicker").textContent = bank.label + " · " + bank.exam + "冲刺词汇测评报告（演示版）";
-  $("rTitle").textContent = "定位：" + band.band;
-  $("rSummary").textContent = "最强项是「" + strongest + "」，最需要先补的是「" + weakest + "」。" + bank.dimDesc[weakest] + "冲刺阶段先补最弱维，提分最快。";
-  $("rVocab").innerHTML = band.range + " <small>词</small>";
-  $("rVocabSub").textContent = "分层抽样估算，演示版误差约 ±300 词；正式版 36 题误差更小。";
-  $("rScore").innerHTML = correct + " / " + total + " <small>题</small>";
-  $("rScoreSub").textContent = "正确率 " + Math.round(correct/total*100) + "%" + (dunno>0 ? "，其中 " + dunno + " 题选了「不认识」" : "，没有「不认识」的题，很好");
-
-  var bars = $("barsBox"); bars.innerHTML = "";
-  bank.dims.forEach(function(d){
-    var p = perDim[d], pct = Math.round(p.right/p.total*100);
-    var cls = pct>=67 ? "" : (pct>=34 ? "mid" : "low");
-    var verdict = pct===100 ? "这一维很稳，保持即可。" : (pct>=67 ? "基本过关，错词清掉就稳了。" : (pct>=34 ? "明显短板，冲刺期优先补这一维。" : "这一维是主要失分源，必须系统补。"));
-    var row = document.createElement("div"); row.className = "bar-row";
-    row.innerHTML = '<div class="bar-top"><span class="dim-name">' + d + (d===weakest ? ' <span class="tag tag-wrong">最弱</span>' : '') + '</span><span class="dim-score"><b>' + p.right + ' / ' + p.total + '</b> · ' + pct + '%</span></div>' +
-      '<div class="bar"><i class="' + cls + '" data-w="' + pct + '"></i></div>' +
-      '<div class="bar-verdict">' + verdict + ' ' + bank.dimDesc[d] + '</div>';
-    bars.appendChild(row);
-  });
-  setTimeout(function(){
-    bars.querySelectorAll("i").forEach(function(el){ el.style.width = el.getAttribute("data-w") + "%"; });
-  }, 60);
-
-  var wb = $("wrongBox");
-  if(wrong.length===0){
-    wb.innerHTML = '<div class="all-right">12 题全对，这一版难度已经盖不住你了 —— 建议直接做正式版 36 题，看熟词生义和搭配的深水区。</div>';
-  } else {
-    var html = '<table><thead><tr><th>单词 / 短语</th><th>维度</th><th>状态</th><th>正确答案与要点</th></tr></thead><tbody>';
-    wrong.forEach(function(w){
-      html += '<tr><td><span class="w en">' + w.q.word + '</span></td><td>' + w.q.dim + '</td>' +
-        '<td>' + (w.type==="dunno" ? '<span class="tag tag-dunno">不认识</span>' : '<span class="tag tag-wrong">答错</span>') + '</td>' +
-        '<td><span class="en">' + w.q.opts[w.q.ans] + '</span><br><span style="color:var(--muted);font-size:13.5px">' + w.q.note + '</span></td></tr>';
-    });
-    html += '</tbody></table>';
-    wb.innerHTML = html;
-  }
-
-  $("planSub").textContent = "按最弱维度「" + weakest + "」定制；每天 20–30 分钟即可，重点是把错词清单吃掉。";
-  var tip = PLAN_TIPS[weakest];
-  var days = [
-    {t:"错词清单第一遍", d:"把报告里 " + wrong.length + " 个错词 / 不认识词抄到错词本，注中文义和例句，当天自测一遍。"},
-    {t:tip.t, d:tip.d},
-    {t:"错词回炉自测", d:"遮住中文说意思，遮住英文拼一遍；还错的词打星号，纳入第 5 天重点。"},
-    {t:tip.t + "（进阶）", d:"换一批同维度新词练手：同类题做 10 题，正确率目标 80% 以上。"},
-    {t:"星号词攻坚", d:"只攻打星号的顽固词：每个词造句一个，放进真实语境里记，不孤立背拼写。"},
-    {t:"真题语境验证", d:"找一篇" + bank.exam + "真题阅读 / 完形，圈出本周学的词，验证在真题里认不认得、用不用得对。"},
-    {t:"周复盘 + 决定下一步", d:"错词清单再测一遍，算清零率；没清零的词带进下一周。若最弱维仍低于 60%，建议约正式版 36 题测评做完整定位。"}
-  ];
-  var pb = $("planBox"); pb.innerHTML = "";
-  days.forEach(function(day, i){
-    var li = document.createElement("li");
-    li.innerHTML = '<div class="day">Day<b>' + (i+1) + '</b></div><div><div class="pt">' + day.t + '</div><div class="pd">' + day.d + '</div></div>';
-    pb.appendChild(li);
-  });
-
-  state.reportText = "高老师您好，孩子刚做完双三词汇测评（" + bank.label + "演示版），定位是「" + band.band + "」，估算词汇量 " + band.range + " 词，最弱维度是「" + weakest + "」（" + perDim[weakest].right + "/" + perDim[weakest].total + "）。想预约正式版测评和试听，请问最近哪天方便？";
-  show("report");
+function renderGrid(){
+ document.getElementById("q-grid").innerHTML=quiz.map((q,i)=>`<button class="${answers[q.id]!==undefined?"done":""} ${i===cur?"cur":""}" onclick="goQ(${i})">${i+1}</button>`).join("");
 }
-
-$("startJunior").addEventListener("click", function(){ startQuiz("junior"); });
-$("startSenior").addEventListener("click", function(){ startQuiz("senior"); });
-$("quitBtn").addEventListener("click", function(){ show("intro"); });
-$("prevBtn").addEventListener("click", function(){ if(state.idx>0){ state.idx--; renderQ(); } });
-$("nextBtn").addEventListener("click", function(){
-  var total = BANKS[state.track].questions.length;
-  if(state.idx < total-1){ state.idx++; renderQ(); } else { finish(); }
-});
-$("againBtn").addEventListener("click", function(){ startQuiz(state.track); });
-$("backHomeBtn").addEventListener("click", function(){ show("intro"); });
-$("copyBtn").addEventListener("click", function(){
-  var text = state.reportText || "";
-  function done(){ $("copiedTip").style.display = "block"; }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
-  } else { fallback(); }
-  function fallback(){
-    var ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); done(); } catch(e){}
-    document.body.removeChild(ta);
-  }
-});
-</script>
-</body>
-</html>
+function setAns(i){answers[quiz[cur].id]=i;renderQ();}
+function setUnknown(){answers[quiz[cur].id]="unknown";renderQ();}
+function goQ(i){cur=i;renderQ();}
+function prevQ(){if(cur>0){cur--;renderQ();}}
+function nextQ(){ if(cur<quiz.length-1){cur++;renderQ();} else submitQuiz(); }
+function editDist(a,b){const m=a.length,n=b.length;const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function grade(q){
+ const a=answers[q.id];
+ if(a===undefined) return {ok:false,kind:"blank"};
+ if(a==="unknown") return {ok:false,kind:"unknown"};
+ if(q.type==="spell"){
+   const v=String(a).trim().toLowerCase(), t=q.answer.toLowerCase();
+   if(v===t) return {ok:true,kind:"right"};
+   if(editDist(v,t)===1) return {ok:false,kind:"near"};
+   return {ok:false,kind:"wrong"};
+ }
+ return a===q.answer?{ok:true,kind:"right"}:{ok:false,kind:"wrong"};
+}
+function userAnsText(q){
+ const a=answers[q.id];
+ if(a===undefined) return "未作答";
+ if(a==="unknown") return "不认识";
+ return q.type==="spell"?String(a):("ABCD"[a]+". "+q.options[a]);
+}
+function rightAnsText(q){ return q.type==="spell"?q.answer:("ABCD"[q.answer]+". "+q.options[q.answer]); }
+function submitQuiz(){
+ const unanswered=quiz.filter(q=>answers[q.id]===undefined).length;
+ if(unanswered>0 && !confirm(`还有 ${unanswered} 题未作答，未答按错计。确定交卷吗？`)) return;
+ const dims=Object.keys(DIMS[track]);
+ const dimScore={}; dims.forEach(d=>{ const qs=quiz.filter(q=>q.dim===d); const right=qs.filter(q=>grade(q).ok).length; dimScore[d]=Math.round(right/qs.length*100); });
+ const renQs=quiz.filter(q=>q.dim==="ren");
+ const bandRate=b=>{const qs=renQs.filter(q=>q.band===b);return qs.filter(q=>grade(q).ok).length/qs.length;};
+ let est,err;
+ if(track==="chusan"){ est=Math.round(800*bandRate(1)+400*bandRate(2)+400*bandRate(3)); err=150; }
+ else { est=Math.round(2000*bandRate(1)+1000*bandRate(2)+500*bandRate(3)); err=200; }
+ const weakest=dims.reduce((a,b)=>dimScore[a]<=dimScore[b]?a:b);
+ let band;
+ if(track==="chusan"){
+   if(est<900||dims.some(d=>dimScore[d]<50)) band="基础待补";
+   else if(est<=1250) band="冲刺提升";
+   else band="稳固拔高";
+ } else {
+   if(est<2200) band="基础待补";
+   else if(est<=2900) band="冲刺提升";
+   else band="稳固拔高";
+ }
+ const wrongs=quiz.filter(q=>!grade(q).ok);
+ const unknownCount=quiz.filter(q=>answers[q.id]==="unknown").length;
+ result={track,dimScore,est,err,weakest,band,wrongs,unknownCount,
+   totalRight:quiz.filter(q=>grade(q).ok).length,total:quiz.length,
+   minutes:Math.max(1,Math.round((Date.now()-startTime)/60000))};
+ renderReport();
+ show("view-report");
+}
+function colorOf(s){return s<60?"red":(s<80?"yellow":"green");}
+function renderReport(){
+ const r=result, dims=Object.keys(DIMS[track]);
+ const trackName=track==="chusan"?"初三 · 中考冲刺":"高三 · 高考冲刺";
+ let h=`<h2>测评报告预览</h2>`;
+ h+=`<p class="sub">${trackName}词汇定位：<b>${r.band}档</b>，估算词汇量约 <b>${r.est-r.err}–${r.est+r.err} 词</b>（抽样估算，误差约 ±${r.err}），最弱维度是<b>${DIMS[track][r.weakest]}</b>。本次答对 ${r.totalRight}/${r.total} 题，用时约 ${r.minutes} 分钟。</p>`;
+ if(r.unknownCount>=12) h+=`<p class="sub">「不认识」选了 ${r.unknownCount} 题，本次结果按参考定位看待，正式诊断建议线下确认。</p>`;
+ h+=`<h3>错题回顾（${r.wrongs.length} 题）</h3>`;
+ if(r.wrongs.length===0) h+=`<p class="sub">本次全部答对，没有错题。</p>`;
+ r.wrongs.forEach(q=>{
+   const g=grade(q);
+   h+=`<div class="wrong"><div class="q">${esc(q.stem)}</div>`;
+   if(q.type==="spell") h+=`<div>例句：${esc(q.sentence)}</div>`;
+   h+=`<div>你的答案：<span class="mine">${esc(userAnsText(q))}</span>${g.kind==="near"?"（接近拼对，差一个字母）":""}</div>`;
+   h+=`<div>正确答案：<span class="right">${esc(rightAnsText(q))}</span></div>`;
+   h+=`<div>考查词：<b>${esc(q.word)}</b> ${esc(q.meaning)} · ${DIMS[track][q.dim]}</div>`;
+   h+=`<div>例句：${esc(q.example)}</div></div>`;
+ });
+ document.getElementById("report-preview").innerHTML=h;
+ document.getElementById("report-full").innerHTML="";
+ document.getElementById("lead-msg").textContent="";
+ document.getElementById("lead-box").classList.remove("hidden");
+}
+function renderFull(){
+ const r=result, dims=Object.keys(DIMS[track]);
+ let h=`<h3>四维诊断</h3>`;
+ dims.forEach(d=>{
+   const s=r.dimScore[d];
+   h+=`<div class="bar-row"><div class="bar-top"><span>${DIMS[track][d]}<span class="tag ${colorOf(s)}">${s<60?"优先补":(s<80?"巩固":"保持")}</span></span><b>${s} 分</b></div><div class="bar"><i class="${colorOf(s)}" style="width:${s}%"></i></div><div class="sub">${DIM_LOSS[track][d]}</div></div>`;
+ });
+ const words=[]; const seen=new Set();
+ r.wrongs.forEach(q=>{ if(!seen.has(q.word)){seen.add(q.word);words.push(q);} });
+ h+=`<h3>错词汇总（${words.length} 个）</h3><div class="wordlist">`+words.map(q=>`<b>${esc(q.word)}</b> ${esc(q.meaning)}`).join("　")+"</div>";
+ h+=`<h3>7 天小计划（按最弱维度：${DIMS[track][r.weakest]}）</h3>`+PLANS[track][r.weakest].map(p=>`<p class="sub">${esc(p)}</p>`).join("");
+ h+=`<h3>下一步</h3><p class="sub">想知道这些错词对应到模考卷上会丢多少分、接下来四周怎么补，可以预约高老师的线下诊断/试听：试听会交付失分归因和下一步练习计划，不承诺分数。</p>`;
+ h+=`<p class="note">本报告为抽样估算，仅供学习定位，不作为升学或录取依据，也不承诺分数；正式诊断以线下试听和模考分析为准。</p>`;
+ document.getElementById("report-full").innerHTML=h;
+ document.getElementById("lead-box").classList.add("hidden");
+}
+async function submitLead(){
+ const grade=document.getElementById("f-grade").value;
+ const district=document.getElementById("f-district").value;
+ const contact=document.getElementById("f-contact").value.trim();
+ const consent=document.getElementById("f-consent").checked;
+ const msg=document.getElementById("lead-msg");
+ if(!grade||!district||!contact){msg.className="err";msg.textContent="请把年级、所在区和联系方式填完整。";return;}
+ if(contact.length<5){msg.className="err";msg.textContent="联系方式看起来不完整，请填家长微信或手机号。";return;}
+ if(!consent){msg.className="err";msg.textContent="请勾选隐私同意后再提交。";return;}
+ const btn=document.getElementById("btn-lead"); btn.disabled=true; btn.textContent="提交中…";
+ const r=result;
+ const payload={track:r.track,grade,district,contact,
+   score_summary:{band:r.band,est:r.est,err:r.err,dimScore:r.dimScore,totalRight:r.totalRight,total:r.total,unknownCount:r.unknownCount,minutes:r.minutes},
+   weakest_dimension:DIMS[r.track][r.weakest],
+   wrong_words:r.wrongs.map(q=>({word:q.word,meaning:q.meaning,dim:DIMS[r.track][q.dim]}))};
+ const {error}=await sb.from("assessment_leads").insert(payload);
+ btn.disabled=false; btn.textContent="提交并解锁完整报告";
+ if(error){
+   msg.className="err";
+   msg.innerHTML="提交没有成功，可能是网络问题。完整报告已为你打开；也可以点下面按钮复制预约留言，私信发给高老师。";
+   document.getElementById("copy-box").classList.remove("hidden");
+   renderFull(); return;
+ }
+ submitted=true;
+ msg.className="ok"; msg.textContent="提交成功，完整报告已解锁。高老师会按最弱维度准备诊断建议。";
+ renderFull();
+}
+function copyMsg(){
+ const r=result;
+ const contact=document.getElementById("f-contact").value.trim();
+ const grade=document.getElementById("f-grade").value;
+ const district=document.getElementById("f-district").value;
+ const text=`高老师您好，我刚做完双三词汇测评（${r.track==="chusan"?"初三":"高三"}），定位${r.band}档，估算词汇量约${r.est-r.err}-${r.est+r.err}词，最弱维度是${DIMS[r.track][r.weakest]}，答对${r.totalRight}/${r.total}。孩子年级：${grade}，所在区：${district}，我的联系方式：${contact}。想预约线下诊断/试听。`;
+ navigator.clipboard.writeText(text).then(()=>{document.getElementById("lead-msg").textContent="预约留言已复制，粘贴私信发给高老师即可。";});
+}
+</script></body></html>

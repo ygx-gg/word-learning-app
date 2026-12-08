@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>测评线索 · 教师后台</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f7f9;color:#1f2430}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border-radius:16px;padding:22px 18px;box-shadow:0 2px 12px rgba(20,30,60,.06);margin-bottom:16px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 8px}
+.sub{color:#5b6472;font-size:14px;line-height:1.6}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.secondary{background:#eef2ff;color:#2563eb}
+.btn:disabled{background:#b9c6e4;cursor:default}
+.track{display:block;width:100%;text-align:left;padding:16px;border:2px solid #e3e8f2;border-radius:14px;background:#fff;font-size:16px;cursor:pointer;margin-top:12px}
+.track b{font-size:18px}.track span{display:block;color:#5b6472;font-size:13px;margin-top:4px}
+.progress{height:8px;background:#e3e8f2;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:#2563eb;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:#5b6472;font-size:13px}
+.stem{font-size:17px;line-height:1.7;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;border:2px solid #e3e8f2;border-radius:12px;background:#fff;font-size:16px;cursor:pointer;margin-top:10px}
+.opt.sel{border-color:#2563eb;background:#eef2ff}
+.opt.unknown{border-style:dashed;color:#5b6472}
+input[type=text],select{width:100%;padding:12px;border:2px solid #e3e8f2;border-radius:12px;font-size:16px;margin-top:8px;background:#fff}
+label.lab{display:block;font-size:14px;color:#39415a;margin-top:14px;font-weight:600}
+.nav{display:flex;gap:10px;margin-top:16px}.nav .btn{margin-top:0}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.grid button{width:34px;height:34px;border-radius:8px;border:1px solid #d5dce9;background:#fff;font-size:13px;cursor:pointer}
+.grid button.done{background:#dbe7ff;border-color:#2563eb}.grid button.cur{outline:2px solid #2563eb}
+.bar-row{margin:12px 0}.bar-top{display:flex;justify-content:space-between;font-size:14px}
+.bar{height:12px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%}
+.red{background:#e5484d}.yellow{background:#f5a524}.green{background:#30a46c}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;color:#fff;margin-left:6px}
+.wrong{border:1px solid #f0d9d9;background:#fff7f7;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.7}
+.wrong .q{font-weight:600}.wrong .mine{color:#c62f36}.wrong .right{color:#1c7c4d;font-weight:600}
+.wordlist{font-size:14px;line-height:1.9}
+.note{font-size:12px;color:#8a93a5;line-height:1.6;margin-top:14px}
+.err{color:#c62f36;font-size:14px;margin-top:10px}
+.ok{color:#1c7c4d;font-size:14px;margin-top:10px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#39415a;margin-top:14px;line-height:1.5}
+.check input{margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #edf0f5;padding:8px 6px;text-align:left;vertical-align:top}
+.hidden{display:none}
+</style></head>
+<body><div class="wrap">
+<div class="card" id="login-box">
+ <h1>教师后台</h1>
+ <p class="sub">仅高老师本人可查看家长留资。请输入教师账号邮箱与密码登录。</p>
+ <label class="lab">邮箱</label><input type="text" id="t-email" autocomplete="username">
+ <label class="lab">密码</label><input type="password" id="t-pw" autocomplete="current-password">
+ <button class="btn" onclick="login()">登录</button>
+ <div id="t-msg"></div>
+</div>
+<div class="card hidden" id="leads-box">
+ <h2>测评线索</h2>
+ <p class="sub" id="who"></p>
+ <label class="lab">按最弱维度筛选</label>
+ <select id="f-dim" onchange="renderLeads()"><option value="">全部</option><option>认词</option><option>拼写</option><option>词形变化</option><option>语境运用</option><option>核心认词</option><option>熟词生义</option><option>同义替换与搭配</option><option>语境语法与写作</option></select>
+ <div id="leads" style="margin-top:14px;overflow-x:auto"></div>
+ <button class="btn secondary" onclick="logout()">退出登录</button>
+</div>
+</div>
+<script>
+const SUPABASE_URL = "https://qmyuzpedlhgwjqxiluug.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_YvJ0AFQIsFQXv-T3ohRJPw_HhY7jigy";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function login(){
+ const email=document.getElementById("t-email").value.trim();
+ const pw=document.getElementById("t-pw").value;
+ const msg=document.getElementById("t-msg");
+ const {error}=await sb.auth.signInWithPassword({email,password:pw});
+ if(error){msg.className="err";msg.textContent="登录失败："+error.message;return;}
+ loadLeads();
+}
+async function loadLeads(){
+ const {data:{user}}=await sb.auth.getUser();
+ if(!user){return;}
+ document.getElementById("login-box").classList.add("hidden");
+ document.getElementById("leads-box").classList.remove("hidden");
+ document.getElementById("who").textContent="已登录："+user.email;
+ const {data,error}=await sb.from("assessment_leads").select("*").order("created_at",{ascending:false}).limit(200);
+ const box=document.getElementById("leads");
+ if(error){box.innerHTML='<p class="err">读取失败：'+error.message+'（仅高老师本人账号可查看）</p>';return;}
+ window._leads=data||[];
+ renderLeads();
+}
+function renderLeads(){
+ const f=document.getElementById("f-dim").value;
+ const rows=(window._leads||[]).filter(r=>!f||r.weakest_dimension===f);
+ let h='<table><tr><th>时间</th><th>轨道/年级</th><th>区</th><th>联系方式</th><th>定位</th><th>最弱维度</th><th>错词数</th></tr>';
+ rows.forEach(r=>{
+   const s=r.score_summary||{};
+   h+='<tr><td>'+new Date(r.created_at).toLocaleString("zh-CN")+'</td><td>'+(r.track==="chusan"?"初三":"高三")+' / '+r.grade+'</td><td>'+r.district+'</td><td>'+r.contact+'</td><td>'+(s.band||"")+'（约'+(s.est||"")+'词）</td><td>'+(r.weakest_dimension||"")+'</td><td>'+((r.wrong_words||[]).length)+'</td></tr>';
+ });
+ h+='</table>';
+ document.getElementById("leads").innerHTML=rows.length?h:'<p class="sub">暂无记录。</p>';
+}
+async function logout(){await sb.auth.signOut();location.reload();}
+sb.auth.getSession().then(({data})=>{if(data.session)loadLeads();});
+</script></body></html>
