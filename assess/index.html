@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>双三词汇测评 · 初三 / 高三冲刺诊断</title>
+<meta name="description" content="南京高老师双三词汇测评：初三中考与高三高考四维词汇诊断，约12分钟看清认词、拼写、词形与语境短板。" />
+<meta property="og:title" content="双三词汇测评 · 初三 / 高三冲刺诊断" />
+<meta property="og:description" content="四维词汇诊断，约12分钟，生成定位报告与7天练习计划。" />
+<meta property="og:url" content="https://yummyword.com/assess/" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef2f0;
+  --ink:#17211d; --muted:#5b6a63; --line:#dde4e0;
+  --teal:#0d6e63; --teal-dark:#095048; --teal-soft:#e2f0ed;
+  --amber:#d97706; --amber-soft:#fdf0dc;
+  --red:#b42318; --red-soft:#fdecea;
+  --green:#157347; --green-soft:#e3f2e9;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(13,60,52,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101614; --surface:#1a211e; --surface2:#222b27;
+    --ink:#e8efec; --muted:#9db0a7; --line:#2e3a35;
+    --teal:#2ebfa8; --teal-dark:#7fd8c8; --teal-soft:#14332d;
+    --amber:#f0a13c; --amber-soft:#3a2a12;
+    --red:#f08a80; --red-soft:#3d1d1a;
+    --green:#5fce8f; --green-soft:#173527;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+.serif{font-family:"Noto Serif SC",Georgia,serif}
+.en{font-family:Georgia,"Times New Roman",serif}
+
+/* ---------- intro ---------- */
+.hero{padding:28px 0 8px}
+.kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--teal);background:var(--teal-soft);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(28px,6vw,42px);line-height:1.25;margin:16px 0 10px;font-weight:900}
+.hero h1 .hl{color:var(--teal)}
+.hero p.lead{font-size:16.5px;color:var(--muted);margin:0 0 6px;max-width:640px}
+.hero p.lead strong{color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.fact{font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--muted)}
+.fact b{color:var(--ink)}
+
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.tracks{grid-template-columns:1fr}}
+.track{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;text-align:left;width:100%;box-shadow:var(--shadow);transition:border-color .15s, transform .15s}
+.track:hover{border-color:var(--teal)}
+.track .grade{font-size:24px;font-weight:900;margin:0 0 2px}
+.track .exam{color:var(--teal);font-weight:700;font-size:14px;margin:0 0 10px}
+.track ul{margin:0 0 16px;padding-left:18px;color:var(--muted);font-size:14.5px}
+.track .go{display:inline-block;background:var(--teal);color:#fff;font-weight:700;padding:10px 22px;border-radius:10px;font-size:15px}
+@media (prefers-color-scheme: dark){.track .go{color:#06231e}}
+.track:hover .go{background:var(--teal-dark)}
+
+.how{margin-top:34px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.how h2{font-size:19px;margin:0 0 12px}
+.how ol{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+.how ol li{margin-bottom:8px}
+.how ol li b{color:var(--ink)}
+.note{font-size:13.5px;color:var(--muted);margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+
+/* ---------- quiz ---------- */
+#quizView{display:none}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 8px;flex-wrap:wrap}
+.quiz-head .meta{font-size:14px;color:var(--muted)}
+.quiz-head .meta b{color:var(--ink)}
+.quit{background:none;border:1px solid var(--line);border-radius:9px;padding:8px 16px;color:var(--muted);min-height:40px}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.progress i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;box-shadow:var(--shadow)}
+.dim-tag{display:inline-block;font-size:13px;font-weight:700;color:var(--amber);background:var(--amber-soft);padding:4px 12px;border-radius:999px;margin-bottom:14px}
+.qtext{font-size:19px;line-height:1.7;margin:0 0 6px;font-weight:500}
+.qtext .word{font-size:26px;font-weight:700}
+.qhint{font-size:14px;color:var(--muted);margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;font-size:16.5px;min-height:54px;transition:border-color .12s, background .12s;color:var(--ink)}
+.opt .letter{flex:none;width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--muted)}
+.opt:hover{border-color:var(--teal)}
+.opt.picked{border-color:var(--teal);background:var(--teal-soft)}
+.opt.picked .letter{background:var(--teal);color:#fff}
+.opt.dunno{justify-content:center;color:var(--muted);border-style:dashed;font-size:15px}
+.opt.dunno.picked{border-color:var(--amber);background:var(--amber-soft);color:var(--ink)}
+.qnav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.btn{border:none;border-radius:11px;padding:12px 26px;font-weight:700;font-size:16px;min-height:48px}
+.btn-primary{background:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){.btn-primary{color:#06231e}}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+
+/* ---------- report ---------- */
+#reportView{display:none}
+.report-hero{background:var(--teal);color:#fff;border-radius:var(--radius);padding:26px 22px;margin-top:10px}
+@media (prefers-color-scheme: dark){.report-hero{background:#14584e;color:#eafffa}}
+.report-hero .r-kicker{font-size:13px;font-weight:700;letter-spacing:.08em;opacity:.85}
+.report-hero h2{font-size:26px;margin:8px 0 6px;line-height:1.35}
+.report-hero p{margin:0;opacity:.92;font-size:15px}
+.big-nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:560px){.big-nums{grid-template-columns:1fr}}
+.big-num{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.big-num .label{font-size:13px;color:var(--muted);font-weight:700}
+.big-num .value{font-size:30px;font-weight:900;margin:4px 0 2px}
+.big-num .value small{font-size:15px;font-weight:500;color:var(--muted)}
+.big-num .sub{font-size:13.5px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:16px}
+.panel h3{font-size:18px;margin:0 0 4px}
+.panel .p-sub{font-size:14px;color:var(--muted);margin:0 0 16px}
+.bar-row{margin-bottom:16px}
+.bar-row:last-child{margin-bottom:0}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:6px}
+.bar-top .dim-name{font-weight:700}
+.bar-top .dim-score{color:var(--muted);font-size:14px}
+.bar-top .dim-score b{color:var(--ink);font-size:16px}
+.bar{height:12px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--teal);width:0;transition:width .8s ease}
+.bar i.mid{background:var(--amber)}
+.bar i.low{background:var(--red)}
+.bar-verdict{font-size:13.5px;color:var(--muted);margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td .w{font-weight:700;font-size:16px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.tag-wrong{background:var(--red-soft);color:var(--red)}
+.tag-dunno{background:var(--amber-soft);color:var(--amber)}
+.all-right{font-size:15px;color:var(--green);background:var(--green-soft);border-radius:10px;padding:14px 16px}
+.plan-list{list-style:none;margin:0;padding:0}
+.plan-list li{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.plan-list li:last-child{border-bottom:none}
+.day{flex:none;width:52px;height:52px;border-radius:12px;background:var(--teal-soft);color:var(--teal);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.2}
+.day b{font-size:18px}
+.plan-list .pt{font-weight:700;font-size:15.5px}
+.plan-list .pd{font-size:14px;color:var(--muted)}
+.cta{background:var(--amber-soft);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:16px}
+.cta h3{margin:0 0 6px;font-size:18px}
+.cta p{margin:0 0 14px;font-size:14.5px;color:var(--muted)}
+.cta .row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-amber{background:var(--amber);color:#fff;border:none;border-radius:11px;padding:12px 24px;font-weight:700;font-size:15.5px;min-height:48px}
+.btn-line{background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:12px 22px;font-weight:700;font-size:15.5px;min-height:48px}
+.copied{font-size:13.5px;color:var(--green);font-weight:700;margin-top:10px;display:none}
+.report-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+footer{margin-top:44px;font-size:13px;color:var(--muted);text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="introView">
+    <div class="hero">
+      <span class="kicker">南京 · 双三冲刺 · 线下一对一前测</span>
+      <h1 class="serif">初三、高三词汇，<br>问题到底出在<span class="hl">哪一层</span>？</h1>
+      <p class="lead">这不是只给一个“词汇量数字”的测试。它按<strong>四个维度分开诊断</strong>：很多同学初中到高中掉队，不是因为词背得少，而是<strong>派生词、熟词生义和搭配</strong>的要求突然变了——先定位，再补，才不浪费冲刺时间。</p>
+      <div class="facts">
+        <span class="fact">演示版 <b>12 题</b></span>
+        <span class="fact">约 <b>4 分钟</b></span>
+        <span class="fact">每题可点 <b>「不认识」</b>，不靠猜</span>
+        <span class="fact">正式版 36 题 · 约 12 分钟</span>
+      </div>
+    </div>
+
+    <div class="tracks">
+      <button class="track" id="startJunior" type="button">
+        <p class="grade">初三</p>
+        <p class="exam">中考冲刺 · 目标词表约 1,600–1,800 词</p>
+        <ul>
+          <li>认词：核心词认不认得出来</li>
+          <li>拼写：首字母填空写不写得对</li>
+          <li>词形变化：派生与变形跟不跟得上</li>
+          <li>语境运用：放进句子会不会用</li>
+        </ul>
+        <span class="go">开始初三测评 →</span>
+      </button>
+      <button class="track" id="startSenior" type="button">
+        <p class="grade">高三</p>
+        <p class="exam">高考冲刺 · 目标词表约 3,500 词</p>
+        <ul>
+          <li>核心认词：高频学术词掌握度</li>
+          <li>熟词生义：老词的新义认不认得</li>
+          <li>同义替换与搭配：阅读同义改写跟不跟得上</li>
+          <li>语境语法与写作：能不能写进作文里</li>
+        </ul>
+        <span class="go">开始高三测评 →</span>
+      </button>
+    </div>
+
+    <div class="how">
+      <h2>测评怎么读这份报告</h2>
+      <ol>
+        <li><b>分维度计分，不混成一个总分。</b>四个维度分别出分，哪一维塌了，补哪里。</li>
+        <li><b>词汇量只给估算区间。</b>12 题演示版误差约 ±300 词，报告里会如实标注；正式版 36 题分层抽样后误差更小。</li>
+        <li><b>「不认识」单独统计。</b>选错和不认识是两种问题：前者是记混了，后者是没学过，补法完全不同。</li>
+        <li><b>报告 = 定位 + 错词清单 + 7 天计划。</b>测完直接知道接下来一周先干什么。</li>
+      </ol>
+      <p class="note">本页为演示版：题量、报告样式与正式版一致，分数为即时估算。正式版测评与一对一试听在南京线下进行，测完可约高老师当面解读报告。</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quizView">
+    <div class="quiz-head">
+      <span class="meta" id="quizMeta"></span>
+      <button class="quit" id="quitBtn" type="button">退出重选</button>
+    </div>
+    <div class="progress"><i id="progBar" style="width:0%"></i></div>
+    <div class="qcard">
+      <span class="dim-tag" id="dimTag"></span>
+      <p class="qtext" id="qText"></p>
+      <p class="qhint" id="qHint"></p>
+      <div class="opts" id="optsBox"></div>
+      <div class="qnav">
+        <button class="btn btn-ghost" id="prevBtn" type="button">← 上一题</button>
+        <button class="btn btn-primary" id="nextBtn" type="button" disabled>下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section id="reportView">
+    <div class="report-hero">
+      <span class="r-kicker" id="rKicker">测评报告</span>
+      <h2 id="rTitle"></h2>
+      <p id="rSummary"></p>
+    </div>
+
+    <div class="big-nums">
+      <div class="big-num">
+        <div class="label">估算词汇量（演示版）</div>
+        <div class="value" id="rVocab"></div>
+        <div class="sub" id="rVocabSub"></div>
+      </div>
+      <div class="big-num">
+        <div class="label">总正确率</div>
+        <div class="value" id="rScore"></div>
+        <div class="sub" id="rScoreSub"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>四维诊断</h3>
+      <p class="p-sub">每个维度独立计分。最弱的一维，就是冲刺期性价比最高的提分点。</p>
+      <div id="barsBox"></div>
+    </div>
+
+    <div class="panel">
+      <h3>错词清单</h3>
+      <p class="p-sub">「答错」是记混了，要对比辨析；「不认识」是没学过，要先补进词表。两类分开处理。</p>
+      <div id="wrongBox"></div>
+    </div>
+
+    <div class="panel">
+      <h3>接下来 7 天先这样补</h3>
+      <p class="p-sub" id="planSub"></p>
+      <ul class="plan-list" id="planBox"></ul>
+    </div>
+
+    <div class="cta">
+      <h3>想让高老师当面解读这份报告？</h3>
+      <p>演示版只能定位到维度。正式版 36 题测评 + 试听课上，高老师会结合错词清单逐词过一遍，并按期末 / 模考时间倒排补漏计划。点下面按钮复制一句话，发私信即可预约。</p>
+      <div class="row">
+        <button class="btn-amber" id="copyBtn" type="button">复制预约留言</button>
+        <button class="btn-line" id="againBtn" type="button">再测一次</button>
+      </div>
+      <p class="copied" id="copiedTip">✓ 已复制，去私信粘贴发送就行</p>
+    </div>
+
+    <div class="report-actions">
+      <button class="btn btn-ghost" id="backHomeBtn" type="button">← 返回选年级</button>
+    </div>
+  </section>
+
+  <footer>
+    双三词汇测评 · 演示版 12 题<br>
+    词汇量为分层抽样估算，存在误差，不等同于精确词汇总量；正式版 36 题约 12 分钟。
+  </footer>
+</div>
+
+<script>
+var BANKS = {
+  junior: {
+    label: "初三", exam: "中考",
+    dims: ["认词", "拼写", "词形变化", "语境运用"],
+    dimDesc: {
+      "认词": "看到核心词能不能立刻反应出意思，决定阅读速度。",
+      "拼写": "首字母填空和书面表达里，拼写是硬失分点。",
+      "词形变化": "派生词和词形转换是中考单选、填空的拉分项。",
+      "语境运用": "词放进句子里会不会用，决定完形和写作得分。"
+    },
+    vocabBands: [
+      {min:11, range:"1,550 – 1,850", band:"冲刺稳固段"},
+      {min:8,  range:"1,250 – 1,550", band:"中上待补漏段"},
+      {min:5,  range:"950 – 1,250",  band:"基础待夯实段"},
+      {min:0,  range:"950 以下",     band:"急需系统补漏段"}
+    ],
+    questions: [
+      {dim:"认词", word:"achieve", q:'单词 <span class="word en">achieve</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["实现；达到","避免；躲开","出现；发生","同意；赞成"], ans:0, note:"achieve one's goal 实现目标"},
+      {dim:"认词", word:"environment", q:'单词 <span class="word en">environment</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["实验","环境","政府","发明"], ans:1, note:"protect the environment 保护环境"},
+      {dim:"认词", word:"necessary", q:'单词 <span class="word en">necessary</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["nervous 紧张的","普通的","必要的","可能的"], ans:2, note:"It is necessary to… 做……是必要的"},
+      {dim:"拼写", word:"success", q:'“成功”的英文单词是？', hint:"根据中文选出拼写完全正确的一项。", opts:["sucess","succes","success","sucsese"], ans:2, note:"success 名词；succeed 动词；successful 形容词"},
+      {dim:"拼写", word:"difficult", q:'“困难的”的英文单词是？', hint:"根据中文选出拼写完全正确的一项。", opts:["difficult","dificult","diffcult","difficut"], ans:0, note:"双 f、双 l 别漏：dif-fi-cult"},
+      {dim:"拼写", word:"important", q:'“重要的”的英文单词是？', hint:"根据中文选出拼写完全正确的一项。", opts:["importent","important","inportant","importan"], ans:1, note:"important；名词 importance"},
+      {dim:"词形变化", word:"interesting", q:'The book is so ______ that I can\u2019t put it down.', hint:"用 interest 的正确形式填空。", opts:["interest","interested","interesting","interestingly"], ans:2, note:"物作主语用 -ing：interesting；人用 -ed：interested"},
+      {dim:"词形变化", word:"decision", q:'You need to make a ______ before Friday.', hint:"用 decide 的正确形式填空。", opts:["decide","decision","decisive","decidedly"], ans:1, note:"make a decision 做决定（decide 的名词形式）"},
+      {dim:"词形变化", word:"carefully", q:'Please listen to the teacher ______ in class.', hint:"用 careful 的正确形式填空。", opts:["careful","carefully","careless","carefulness"], ans:1, note:"修饰动词 listen 用副词 carefully"},
+      {dim:"语境运用", word:"turn off", q:'Don\u2019t forget to ______ the lights when you leave the classroom.', hint:"选出语境中最合适的短语。", opts:["turn on","turn off","turn up","turn into"], ans:1, note:"turn off 关（电器/灯）；turn on 开"},
+      {dim:"语境运用", word:"proud of", q:'Her parents are ______ her progress this term.', hint:"选出语境中最合适的搭配。", opts:["proud of","afraid of","full of","tired of"], ans:0, note:"be proud of 以……为骄傲"},
+      {dim:"语境运用", word:"rest", q:'— I feel really tired after training.<br>— Why not ______ for a while?', hint:"选出语境中最合适的词。", opts:["to rest","resting","rest","rests"], ans:2, note:"Why not + 动词原形：Why not rest…?"}
+    ]
+  },
+  senior: {
+    label: "高三", exam: "高考",
+    dims: ["核心认词", "熟词生义", "同义替换与搭配", "语境语法与写作"],
+    dimDesc: {
+      "核心认词": "高考高频词认不全，阅读和完形会直接卡壳。",
+      "熟词生义": "阅读理解最爱考：老词换了新义，按旧义读就整句读反。",
+      "同义替换与搭配": "高考阅读大量同义改写，跟不上就找不到答案句。",
+      "语境语法与写作": "语法填空与读后续写拼的就是这一维：会用才得分。"
+    },
+    vocabBands: [
+      {min:11, range:"3,200 – 3,800", band:"冲刺稳固段"},
+      {min:8,  range:"2,600 – 3,200", band:"中上待补漏段"},
+      {min:5,  range:"2,000 – 2,600",  band:"基础待夯实段"},
+      {min:0,  range:"2,000 以下",     band:"急需系统补漏段"}
+    ],
+    questions: [
+      {dim:"核心认词", word:"consequence", q:'单词 <span class="word en">consequence</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["结果；后果","结论","便利","竞争"], ans:0, note:"as a consequence 因此；结果"},
+      {dim:"核心认词", word:"abundant", q:'单词 <span class="word en">abundant</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["抽象的","丰富的；充裕的","准确的","古代的"], ans:1, note:"abundant resources 丰富的资源"},
+      {dim:"核心认词", word:"hesitate", q:'单词 <span class="word en">hesitate</span> 的意思是？', hint:"选出最准确的中文释义。", opts:["庆祝","估计","犹豫","处理"], ans:2, note:"hesitate to do sth 犹豫做某事"},
+      {dim:"熟词生义", word:"novel", q:'The team came up with a <span class="en">novel</span> approach to the problem.', hint:"句中 novel 不是“小说”，它在这里的意思是？", opts:["虚构的","新颖的；新奇的","冗长的","传统的"], ans:1, note:"novel 作形容词 = 新颖的（熟词生义高频考点）"},
+      {dim:"熟词生义", word:"address", q:'The professor will <span class="en">address</span> the conference tomorrow morning.', hint:"句中 address 不是“地址”，它在这里的意思是？", opts:["写地址","发表演讲；向……讲话","处理邮件","参观"], ans:1, note:"address 作动词 = 向……发表演讲"},
+      {dim:"熟词生义", word:"appreciate", q:'I would <span class="en">appreciate</span> it if you could reply as soon as possible.', hint:"句中 appreciate 在这里的意思是？", opts:["欣赏","提高价值","感激","理解"], ans:2, note:"I would appreciate it if… = 若能……我将感激不尽"},
+      {dim:"同义替换与搭配", word:"make use of", q:'Which phrase has the closest meaning to <span class="en">take advantage of</span>?', hint:"选出同义替换。", opts:["make use of","take part in","take care of","make fun of"], ans:0, note:"take advantage of = make use of 利用"},
+      {dim:"同义替换与搭配", word:"pose a threat to", q:'Air pollution poses a serious threat ______ public health.', hint:"选出正确的搭配介词。", opts:["for","with","to","against"], ans:2, note:"pose a threat to… 对……构成威胁"},
+      {dim:"同义替换与搭配", word:"account for", q:'Which is closest in meaning to <span class="en">make up 30% of the total</span> in a formal text?', hint:"选出更正式的同义表达。", opts:["account for 30%","put up 30%","take up with 30%","look up 30%"], ans:0, note:"account for 占（比例）；说明原因"},
+      {dim:"语境语法与写作", word:"it was … that", q:'It was in the library ______ I first met my best friend.', hint:"强调句型，选出正确选项。", opts:["which","where","that","when"], ans:2, note:"It was … that … 强调句，be 动词后固定用 that"},
+      {dim:"语境语法与写作", word:"founded", q:'______ in 1636, Harvard is one of the oldest universities in the US.', hint:"用 find 的正确非谓语形式填空（此处 find 意为“建立”）。", opts:["Founding","Founded","To found","Found"], ans:1, note:"Founded in 1636 = 建于1636年（过去分词作状语）"},
+      {dim:"语境语法与写作", word:"of great significance", q:'哪一句更适合写进高考作文结尾？', hint:"选出表达更高级、更正式的一项。", opts:["This thing is very, very important.","This is a very important thing for us.","It is of great significance to protect the environment.","Protect environment is so important thing."], ans:2, note:"be of great significance = 意义重大（写作升格表达）"}
+    ]
+  }
+};
+
+var PLAN_TIPS = {
+  "认词": {t:"认词先行：高频词过筛", d:"用中考词表按“认识 / 模糊 / 不认识”三档过一遍，只攻模糊和不认识的，每天 30 个，遮中文自测。"},
+  "拼写": {t:"拼写专练：音节拆分 + 默写", d:"把错词按音节拆开读，再默写；每天 15 分钟，专攻首字母填空高频词，写错立刻订正三遍。"},
+  "词形变化": {t:"词形变化：一个词背一串", d:"以词族为单位记：decide–decision–decisive。每天一组词族，造句各一个，重点盯名词后缀 -tion / -ness / -ity。"},
+  "语境运用": {t:"语境运用：短语回句子里练", d:"错掉的短语不要孤立背，每个放回一个真题句子里读三遍，再自己仿写一句。"},
+  "核心认词": {t:"核心认词：高考高频词过筛", d:"用 3500 词表三档过筛，只攻模糊与不认识的，每天 40 个，结合阅读真题例句记。"},
+  "熟词生义": {t:"熟词生义：专攻“一词多义”清单", d:"把 novel、address、appreciate 这类高频熟词生义整理成对照表，每天 10 个，全部放进真题原句里辨义。"},
+  "同义替换与搭配": {t:"同义替换：做题时顺手建替换库", d:"每做一篇阅读，把题干与原文的同义替换成对抄下来，每天复盘 5 组；搭配按“动词+介词”成块记。"},
+  "语境语法与写作": {t:"语法与写作：错题归型 + 句子升格", d:"语法填空错题按考点归类重做；写作每天仿写 2 个升格句式（如 be of great significance），写进自己的作文模板。"}
+};
+
+var state = { track:null, idx:0, answers:[] };
+
+function $(id){ return document.getElementById(id); }
+function show(view){
+  $("introView").style.display = view==="intro" ? "block":"none";
+  $("quizView").style.display = view==="quiz" ? "block":"none";
+  $("reportView").style.display = view==="report" ? "block":"none";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function startQuiz(track){
+  state.track = track; state.idx = 0;
+  state.answers = BANKS[track].questions.map(function(){ return null; });
+  show("quiz"); renderQ();
+}
+
+function renderQ(){
+  var bank = BANKS[state.track], q = bank.questions[state.idx];
+  var total = bank.questions.length;
+  $("quizMeta").innerHTML = "<b>" + bank.label + " · " + bank.exam + "冲刺</b>　第 " + (state.idx+1) + " / " + total + " 题";
+  $("progBar").style.width = ((state.idx)/total*100) + "%";
+  $("dimTag").textContent = "维度：" + q.dim;
+  $("qText").innerHTML = q.q;
+  $("qHint").textContent = q.hint;
+  var box = $("optsBox"); box.innerHTML = "";
+  var letters = ["A","B","C","D"];
+  q.opts.forEach(function(opt, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt" + (state.answers[state.idx]===i ? " picked":"");
+    b.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + opt + '</span>';
+    b.addEventListener("click", function(){ pick(i); });
+    box.appendChild(b);
+  });
+  var d = document.createElement("button");
+  d.type = "button"; d.className = "opt dunno" + (state.answers[state.idx]==="x" ? " picked":"");
+  d.textContent = "🤔 不认识 / 没把握 —— 不猜，选这个";
+  d.addEventListener("click", function(){ pick("x"); });
+  box.appendChild(d);
+  $("prevBtn").style.visibility = state.idx===0 ? "hidden":"visible";
+  $("nextBtn").textContent = state.idx===total-1 ? "提交，查看报告 →" : "下一题 →";
+  $("nextBtn").disabled = state.answers[state.idx]===null;
+}
+
+function pick(v){ state.answers[state.idx] = v; renderQ(); }
+
+function finish(){
+  var bank = BANKS[state.track];
+  var perDim = {}, wrong = [], correct = 0, dunno = 0;
+  bank.dims.forEach(function(d){ perDim[d] = {right:0, total:0}; });
+  bank.questions.forEach(function(q, i){
+    perDim[q.dim].total++;
+    var a = state.answers[i];
+    if(a === q.ans){ perDim[q.dim].right++; correct++; }
+    else {
+      if(a === "x") dunno++;
+      wrong.push({q:q, picked: a==="x" ? null : q.opts[a], type: a==="x" ? "dunno":"wrong"});
+    }
+  });
+  var total = bank.questions.length;
+  var band = bank.vocabBands.find(function(b){ return correct >= b.min; }) || bank.vocabBands[bank.vocabBands.length-1];
+  var weakest = bank.dims.slice().sort(function(a,b){ return (perDim[a].right/perDim[a].total) - (perDim[b].right/perDim[b].total); })[0];
+  var strongest = bank.dims.slice().sort(function(a,b){ return (perDim[b].right/perDim[b].total) - (perDim[a].right/perDim[a].total); })[0];
+
+  $("rKicker").textContent = bank.label + " · " + bank.exam + "冲刺词汇测评报告（演示版）";
+  $("rTitle").textContent = "定位：" + band.band;
+  $("rSummary").textContent = "最强项是「" + strongest + "」，最需要先补的是「" + weakest + "」。" + bank.dimDesc[weakest] + "冲刺阶段先补最弱维，提分最快。";
+  $("rVocab").innerHTML = band.range + " <small>词</small>";
+  $("rVocabSub").textContent = "分层抽样估算，演示版误差约 ±300 词；正式版 36 题误差更小。";
+  $("rScore").innerHTML = correct + " / " + total + " <small>题</small>";
+  $("rScoreSub").textContent = "正确率 " + Math.round(correct/total*100) + "%" + (dunno>0 ? "，其中 " + dunno + " 题选了「不认识」" : "，没有「不认识」的题，很好");
+
+  var bars = $("barsBox"); bars.innerHTML = "";
+  bank.dims.forEach(function(d){
+    var p = perDim[d], pct = Math.round(p.right/p.total*100);
+    var cls = pct>=67 ? "" : (pct>=34 ? "mid" : "low");
+    var verdict = pct===100 ? "这一维很稳，保持即可。" : (pct>=67 ? "基本过关，错词清掉就稳了。" : (pct>=34 ? "明显短板，冲刺期优先补这一维。" : "这一维是主要失分源，必须系统补。"));
+    var row = document.createElement("div"); row.className = "bar-row";
+    row.innerHTML = '<div class="bar-top"><span class="dim-name">' + d + (d===weakest ? ' <span class="tag tag-wrong">最弱</span>' : '') + '</span><span class="dim-score"><b>' + p.right + ' / ' + p.total + '</b> · ' + pct + '%</span></div>' +
+      '<div class="bar"><i class="' + cls + '" data-w="' + pct + '"></i></div>' +
+      '<div class="bar-verdict">' + verdict + ' ' + bank.dimDesc[d] + '</div>';
+    bars.appendChild(row);
+  });
+  setTimeout(function(){
+    bars.querySelectorAll("i").forEach(function(el){ el.style.width = el.getAttribute("data-w") + "%"; });
+  }, 60);
+
+  var wb = $("wrongBox");
+  if(wrong.length===0){
+    wb.innerHTML = '<div class="all-right">12 题全对，这一版难度已经盖不住你了 —— 建议直接做正式版 36 题，看熟词生义和搭配的深水区。</div>';
+  } else {
+    var html = '<table><thead><tr><th>单词 / 短语</th><th>维度</th><th>状态</th><th>正确答案与要点</th></tr></thead><tbody>';
+    wrong.forEach(function(w){
+      html += '<tr><td><span class="w en">' + w.q.word + '</span></td><td>' + w.q.dim + '</td>' +
+        '<td>' + (w.type==="dunno" ? '<span class="tag tag-dunno">不认识</span>' : '<span class="tag tag-wrong">答错</span>') + '</td>' +
+        '<td><span class="en">' + w.q.opts[w.q.ans] + '</span><br><span style="color:var(--muted);font-size:13.5px">' + w.q.note + '</span></td></tr>';
+    });
+    html += '</tbody></table>';
+    wb.innerHTML = html;
+  }
+
+  $("planSub").textContent = "按最弱维度「" + weakest + "」定制；每天 20–30 分钟即可，重点是把错词清单吃掉。";
+  var tip = PLAN_TIPS[weakest];
+  var days = [
+    {t:"错词清单第一遍", d:"把报告里 " + wrong.length + " 个错词 / 不认识词抄到错词本，注中文义和例句，当天自测一遍。"},
+    {t:tip.t, d:tip.d},
+    {t:"错词回炉自测", d:"遮住中文说意思，遮住英文拼一遍；还错的词打星号，纳入第 5 天重点。"},
+    {t:tip.t + "（进阶）", d:"换一批同维度新词练手：同类题做 10 题，正确率目标 80% 以上。"},
+    {t:"星号词攻坚", d:"只攻打星号的顽固词：每个词造句一个，放进真实语境里记，不孤立背拼写。"},
+    {t:"真题语境验证", d:"找一篇" + bank.exam + "真题阅读 / 完形，圈出本周学的词，验证在真题里认不认得、用不用得对。"},
+    {t:"周复盘 + 决定下一步", d:"错词清单再测一遍，算清零率；没清零的词带进下一周。若最弱维仍低于 60%，建议约正式版 36 题测评做完整定位。"}
+  ];
+  var pb = $("planBox"); pb.innerHTML = "";
+  days.forEach(function(day, i){
+    var li = document.createElement("li");
+    li.innerHTML = '<div class="day">Day<b>' + (i+1) + '</b></div><div><div class="pt">' + day.t + '</div><div class="pd">' + day.d + '</div></div>';
+    pb.appendChild(li);
+  });
+
+  state.reportText = "高老师您好，孩子刚做完双三词汇测评（" + bank.label + "演示版），定位是「" + band.band + "」，估算词汇量 " + band.range + " 词，最弱维度是「" + weakest + "」（" + perDim[weakest].right + "/" + perDim[weakest].total + "）。想预约正式版测评和试听，请问最近哪天方便？";
+  show("report");
+}
+
+$("startJunior").addEventListener("click", function(){ startQuiz("junior"); });
+$("startSenior").addEventListener("click", function(){ startQuiz("senior"); });
+$("quitBtn").addEventListener("click", function(){ show("intro"); });
+$("prevBtn").addEventListener("click", function(){ if(state.idx>0){ state.idx--; renderQ(); } });
+$("nextBtn").addEventListener("click", function(){
+  var total = BANKS[state.track].questions.length;
+  if(state.idx < total-1){ state.idx++; renderQ(); } else { finish(); }
+});
+$("againBtn").addEventListener("click", function(){ startQuiz(state.track); });
+$("backHomeBtn").addEventListener("click", function(){ show("intro"); });
+$("copyBtn").addEventListener("click", function(){
+  var text = state.reportText || "";
+  function done(){ $("copiedTip").style.display = "block"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+</script>
+</body>
+</html>

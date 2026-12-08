@@ -1,0 +1,3749 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="netlify-cms" content="off" />
+<script data-netlify-deploy-id="none"></script>
+<title>yummyword · 智能背单词与随身词典</title>
+<meta name="description" content="yummyword 是南京高老师的英语词汇学习工具，面向初三中考与高三高考学生：背单词、艾宾浩斯复习、错词本与随身词典，先诊断再补分。" />
+<meta name="theme-color" content="#10b981" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="yummyword" />
+<meta property="og:title" content="yummyword · 智能背单词与随身词典" />
+<meta property="og:description" content="南京双三英语词汇学习工具：背单词、间隔复习、错词本与随身词典，面向初三中考与高三高考学生。" />
+<meta property="og:url" content="https://yummyword.com/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="yummyword · 智能背单词与随身词典" />
+<meta name="twitter:description" content="南京双三英语词汇学习工具：背单词、间隔复习、错词本与随身词典。" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#f4f9f7;
+  --bg-warm:#fdfaf2;
+  --card:#ffffff;
+  --text:#1e293b;
+  --text-sub:#475569;
+  --muted:#8a99ad;
+  --line:#e6efe9;
+  --mint:#10b981;
+  --mint-dark:#059669;
+  --mint-soft:#e6f8f1;
+  --mint-tint:#dff5ec;
+  --amber:#f59e0b;
+  --amber-soft:#fef6df;
+  --amber-border:#fde68a;
+  --coral:#fb7185;
+  --bad:#ef4444;
+  --shadow:0 8px 24px -6px rgba(16,185,129,.08), 0 4px 12px -4px rgba(15,23,42,.04);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(180deg, #dff5ec 0%, #f2faf7 260px, #f7faf9 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.shell{
+  max-width:860px;
+  margin:0 auto;
+  padding:16px 20px 90px;
+  min-height:100vh;
+}
+
+/* 顶部极简导航栏：左上角折叠菜单 + 品牌 + 搜索框（已移除右上角登录按钮） */
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+  position:relative;
+  z-index:200;
+}
+.more-grid-btn{
+  width:40px;height:40px;flex-shrink:0;
+  border:1px solid rgba(16,185,129,.18);
+  background:rgba(255,255,255,.94);
+  border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:#0f172a;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+  transition:all .15s;
+}
+.more-grid-btn:hover{background:#fff;border-color:var(--mint);color:var(--mint-dark)}
+.more-grid-btn:active{transform:scale(.95)}
+
+.brand-link{
+  font-size:20px;font-weight:850;color:#0f172a;letter-spacing:-0.4px;
+  cursor:pointer;user-select:none;flex-shrink:0;padding:0 2px;
+}
+.brand-link i{color:var(--mint);font-style:normal}
+
+.quick-search-wrap{
+  flex:1;position:relative;min-width:0;
+}
+.quick-search-input{
+  width:100%;height:40px;
+  border:1px solid rgba(15,23,42,.08);
+  background:#ffffff;
+  border-radius:999px;
+  padding:0 34px 0 36px;
+  font-size:14px;line-height:normal;color:var(--text);outline:none;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.quick-search-input:focus{
+  border-color:var(--mint);
+  box-shadow:0 4px 16px rgba(16,185,129,.14);
+}
+.quick-search-icon{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  font-size:13px;color:var(--muted);pointer-events:none;
+}
+.quick-search-clear{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;border:0;border-radius:999px;
+  background:#e2e8f0;color:#475569;font-size:11px;
+  display:none;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;
+}
+.quick-search-clear.show{display:flex}
+
+/* 电脑端下拉词典结果面板 */
+.quick-search-drop{
+  display:none;position:absolute;top:46px;left:0;right:0;
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 18px 40px rgba(15,23,42,.14);
+  padding:10px;z-index:500;max-height:390px;overflow-y:auto;
+}
+.quick-search-drop.show{display:block;animation:fadeIn .15s ease}
+
+/* 手机端专属全屏词典搜索页 */
+.mobile-search-page{
+  min-height:calc(100vh - 32px);
+}
+.mobile-search-bar{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+}
+.mobile-search-box{
+  flex:1;position:relative;min-width:0;
+}
+.mobile-search-input{
+  width:100%;height:42px;
+  border:1.5px solid var(--mint);
+  background:#ffffff;
+  border-radius:999px;
+  padding:0 36px 0 38px;
+  font-size:16px;line-height:normal;color:#0f172a;outline:none;
+  -webkit-appearance:none;appearance:none;
+  box-shadow:0 4px 14px rgba(16,185,129,.1);
+}
+.mobile-search-input::-webkit-search-cancel-button{display:none}
+.mobile-search-cancel{
+  border:0;background:none;color:var(--text-sub);
+  font-size:15px;font-weight:700;padding:6px 4px;cursor:pointer;flex-shrink:0;
+}
+.mobile-search-results{
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:10px;box-shadow:var(--shadow);
+}
+
+.qs-sec-hdr{
+  font-size:11px;font-weight:700;color:var(--muted);
+  padding:4px 10px 6px;display:flex;justify-content:space-between;align-items:center;
+}
+.qs-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px;border-radius:13px;cursor:pointer;font-size:13px;
+  transition:background .12s;
+}
+.qs-item:hover{background:#f4fbf8}
+.qs-history-chips{
+  display:flex;flex-wrap:wrap;gap:8px;padding:6px 8px 8px;
+}
+.qs-chip{
+  border:1px solid var(--line);background:#f8fafc;color:var(--text-sub);
+  border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;
+}
+.qs-chip:hover{background:var(--mint-soft);border-color:#a7f3d0;color:var(--mint-dark)}
+
+/* 左上角折叠「更多功能」下拉面板 */
+.more-drawer-mask{
+  position:fixed;inset:0;background:rgba(15,23,42,.32);
+  backdrop-filter:blur(3px);
+  display:none;z-index:900;
+}
+.more-drawer-mask.show{display:block;animation:fadeIn .16s ease}
+.more-drawer-sheet{
+  max-width:860px;margin:0 auto;
+  background:#fff;
+  border-radius:0 0 28px 28px;
+  padding:20px 24px 26px;
+  box-shadow:0 20px 44px rgba(15,23,42,.14);
+  animation:slideDown .2s ease;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.more-drawer-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px;
+}
+.more-drawer-head h3{margin:0;font-size:18px;font-weight:800;color:#0f172a}
+.more-close-btn{
+  width:32px;height:32px;border:0;background:#f1f5f9;color:var(--text-sub);
+  border-radius:999px;font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.more-close-btn:hover{background:#e2e8f0;color:#0f172a}
+
+.more-group{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:10px 0;border-bottom:1px solid #f1f5f9;
+}
+.more-group:last-child{border-bottom:0;padding-bottom:0}
+.more-group-lbl{
+  width:54px;flex-shrink:0;font-size:12px;font-weight:700;
+  color:var(--muted);padding-top:16px;
+}
+.more-group-grid{
+  flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+}
+.more-app-item{
+  border:0;background:none;padding:8px 4px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  cursor:pointer;transition:background .15s;position:relative;
+}
+.more-app-item:hover{background:#f8fafc}
+.more-app-icon{
+  width:46px;height:46px;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:21px;position:relative;
+}
+.more-app-item span{font-size:12px;font-weight:600;color:#334155;white-space:nowrap}
+.icon-badge{
+  position:absolute;top:-5px;right:-7px;
+  background:var(--bad);color:#fff;font-size:9px;font-weight:800;
+  padding:1px 5px;border-radius:999px;line-height:1.2;
+}
+
+/* 首页（背单词主屏）极简布局 */
+.study-landing{
+  max-width:560px;margin:0 auto;padding-top:4px;
+}
+.checkin-hero{
+  text-align:center;padding:10px 0 20px;
+}
+.checkin-hero .lbl{font-size:13px;color:var(--text-sub);font-weight:600;margin-bottom:4px}
+.checkin-hero .big-num{
+  font-size:56px;font-weight:900;color:#0f172a;line-height:1.05;letter-spacing:-1px;
+}
+.streak-pill-trigger{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:11px;padding:6px 15px;
+  background:rgba(255,255,255,.92);
+  border:1px solid rgba(251,191,36,.35);
+  border-radius:999px;font-size:13px;font-weight:700;color:#1e293b;
+  box-shadow:0 4px 12px rgba(245,158,11,.08);
+  cursor:pointer;transition:all .15s;
+}
+.streak-pill-trigger:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(245,158,11,.14)}
+
+.book-summary-card{
+  background:rgba(255,255,255,.95);
+  border:1px solid rgba(255,255,255,.98);
+  border-radius:22px;padding:18px 20px;
+  box-shadow:var(--shadow);margin-bottom:14px;
+}
+.book-card-top{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;
+}
+.book-card-top h2{margin:0;font-size:16px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:6px}
+.book-sub-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;color:var(--text-sub);margin-bottom:8px;
+}
+.seg-bar{
+  height:7px;background:#eef2f6;border-radius:999px;
+  overflow:hidden;display:flex;gap:1px;margin-bottom:12px;
+}
+.seg-bar i{display:block;height:100%;transition:width .35s ease}
+.star-mini-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;
+  font-size:12px;color:var(--text-sub);
+}
+.star-mini-item{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex-shrink:0}
+
+/* 四个次级功能快捷入口（适当缩小，突出主按钮层次） */
+.quick-apps-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+  margin:12px 0 18px;text-align:center;
+  padding:4px 6px;
+}
+.quick-app-btn{
+  border:0;background:none;padding:4px 2px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  transition:transform .15s;
+}
+.quick-app-btn:hover{transform:translateY(-1px)}
+.quick-app-box{
+  width:36px;height:36px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);position:relative;
+}
+.quick-app-btn span{font-size:11px;font-weight:600;color:var(--text-sub)}
+
+.primary-study-cta{
+  width:100%;border:0;
+  background:linear-gradient(135deg, #10b981, #059669);
+  color:#fff;border-radius:999px;padding:16px 24px;
+  font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:0 10px 24px rgba(16,185,129,.28);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .15s;
+}
+.primary-study-cta:hover{filter:brightness(1.03);transform:translateY(-1px)}
+.primary-study-cta:active{transform:scale(.98)}
+.cta-sub-hint{
+  text-align:center;font-size:12px;color:var(--muted);margin-top:11px;
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+}
+
+/* 页面通用组件 */
+.page{display:none}.page.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.subpage-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-bottom:18px;flex-wrap:wrap;
+}
+.subpage-head h1{margin:0;font-size:22px;font-weight:800;color:#0f172a}
+
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--text);
+  border-radius:14px;padding:10px 18px;cursor:pointer;font-size:14px;font-weight:600;
+  transition:all .15s;box-shadow:0 2px 6px rgba(15,23,42,.02);
+}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{
+  background:linear-gradient(135deg, #10b981, #059669);
+  border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(16,185,129,.25);
+}
+.btn.amber{
+  background:linear-gradient(135deg, #fbbf24, #f59e0b);
+  border-color:transparent;color:#451a03;
+  box-shadow:0 6px 16px rgba(245,158,11,.22);
+}
+.btn.pill{border-radius:999px;padding:13px 28px;font-size:15px}
+.btn.mini{padding:5px 12px;font-size:12px;border-radius:999px}
+
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:22px;padding:22px;box-shadow:var(--shadow);
+}
+.title{font-weight:750;font-size:16px;margin-bottom:14px;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.tag{padding:4px 10px;border-radius:999px;background:var(--mint-soft);color:var(--mint-dark);font-size:12px;font-weight:600}
+.tag.bad{background:#fef2f2;color:var(--bad)}
+.tag.ok{background:var(--mint-soft);color:var(--mint-dark)}
+.tag.warn{background:var(--amber-soft);color:#b45309}
+
+/* 词典详情弹窗专属样式 */
+.dict-modal-header{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px;
+}
+.dict-modal-word{font-size:30px;font-weight:900;color:#0f172a;margin:0;line-height:1.15;word-break:break-word}
+.dict-phonetic-row{
+  display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;
+}
+.dict-exam-tags{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;
+}
+.dict-exam-pill{
+  background:#f1f5f9;color:#334155;font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:6px;white-space:nowrap;
+}
+.dict-meaning-box{
+  background:#f8fbf9;border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;margin-bottom:14px;
+}
+.dict-meaning-line{
+  font-size:15px;color:#0f172a;line-height:1.65;font-weight:600;
+  padding:3px 0;
+}
+.dict-exchange-box{
+  background:#fffbeb;border:1px solid #fde68a;border-radius:14px;
+  padding:11px 14px;margin-bottom:14px;font-size:12px;color:#78350f;
+}
+.dict-exchange-grid{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;
+}
+.dict-ex-chip{
+  background:#fff;border:1px solid #fcd34d;border-radius:8px;
+  padding:3px 9px;font-size:12px;color:#451a03;
+}
+
+/* 学习数据 Sub-Tabs */
+.data-tabs{
+  display:flex;gap:8px;background:rgba(255,255,255,.78);
+  border:1px solid var(--line);border-radius:16px;padding:5px;
+  margin-bottom:18px;overflow-x:auto;
+}
+.data-tab{
+  flex:1;min-width:80px;border:0;background:none;padding:10px 12px;
+  border-radius:12px;font-size:14px;font-weight:600;color:var(--text-sub);
+  cursor:pointer;position:relative;transition:all .15s;white-space:nowrap;
+}
+.data-tab.active{color:var(--mint-dark);background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+.data-tab.active::after{
+  content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:20px;height:3px;border-radius:99px;background:var(--mint);
+}
+.subpanel{display:none}.subpanel.active{display:block;animation:fadeIn .18s ease}
+
+.amber-banner{
+  background:linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+  border-radius:18px;padding:16px 22px;margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  color:#451a03;box-shadow:0 6px 18px rgba(245,158,11,.15);
+}
+.amber-banner b{font-size:17px;letter-spacing:.3px}
+.amber-banner span{font-size:12px;opacity:.85}
+
+.quote-hero{
+  background:linear-gradient(135deg, #d1fae5 0%, #fef3c7 100%);
+  border:1px solid #d1fae5;border-radius:22px;padding:22px 24px;
+  margin-bottom:18px;
+}
+.quote-date{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.quote-date .day{font-size:34px;font-weight:900;color:var(--mint-dark);line-height:1}
+.quote-date .mon{font-size:15px;font-weight:700;color:var(--mint-dark)}
+.quote-en{font-size:15px;font-weight:600;color:#1e293b;margin:0 0 4px}
+.quote-zh{font-size:13px;color:var(--text-sub);margin:0}
+
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;align-items:start}
+.ring-wrap{display:flex;align-items:center;gap:22px;padding:8px 0}
+.ring-box{position:relative;width:124px;height:124px;flex-shrink:0}
+.ring-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+}
+.ring-center b{font-size:22px;font-weight:850;color:#0f172a}
+.ring-center span{font-size:11px;color:var(--muted)}
+.legend-list{flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.legend-item{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.tri-metrics{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  background:#f8fbf9;border:1px solid var(--line);border-radius:16px;
+  padding:14px 10px;text-align:center;margin:10px 0 14px;
+}
+.tri-metrics b{display:block;font-size:22px;font-weight:850;color:var(--mint-dark)}
+.tri-metrics span{font-size:12px;color:var(--muted)}
+
+.expand-toggle-bar{
+  width:100%;border:1px dashed #a7f3d0;background:#f4fbf8;color:var(--mint-dark);
+  border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  margin-top:10px;transition:all .15s;
+}
+.expand-toggle-bar:hover{background:var(--mint-soft)}
+.learned-drawer{
+  display:none;margin-top:10px;border:1px solid var(--line);border-radius:14px;
+  background:#fafdfc;max-height:280px;overflow-y:auto;padding:6px 12px;
+}
+.learned-drawer.open{display:block;animation:fadeIn .18s ease}
+.learned-drawer-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 4px;border-bottom:1px solid var(--line);font-size:13px;
+}
+.learned-drawer-item:last-child{border-bottom:0}
+
+.folder-card{
+  background:#fff;border:1.5px solid #fde68a;border-radius:20px;
+  padding:20px;margin-bottom:16px;position:relative;margin-top:14px;
+  box-shadow:0 6px 20px rgba(245,158,11,.06);
+}
+.folder-tab{
+  position:absolute;top:-14px;left:18px;
+  background:#fef9c3;border:1.5px solid #fde68a;border-bottom:0;
+  padding:3px 14px;border-radius:10px 10px 0 0;
+  font-size:12px;font-weight:700;color:#78350f;
+}
+
+.cal-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.cal-nav-controls{display:flex;align-items:center;gap:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;margin-top:10px}
+.cal-head{font-size:11px;font-weight:700;color:var(--muted);padding-bottom:6px}
+.cal-day{
+  height:36px;display:flex;align-items:center;justify-content:center;
+  border-radius:999px;font-size:13px;font-weight:600;color:var(--text-sub);
+}
+.cal-day.checked{
+  background:linear-gradient(135deg, #34d399, #10b981);
+  color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(16,185,129,.28);
+}
+.cal-day.today-ring{border:2px solid var(--mint)}
+
+/* 两阶段主动回忆学习卡片 */
+.study-shell{
+  max-width:640px;margin:0 auto;
+  background:linear-gradient(180deg, #dcf5ec 0%, #f3faf7 32%, #fdfaf3 100%);
+  border:1px solid #d5eee3;border-radius:28px;
+  padding:20px 22px 26px;box-shadow:var(--shadow);
+  min-height:540px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.study-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.thin-progress{height:4px;background:rgba(16,185,129,.16);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.thin-progress>i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .25s ease}
+.hud-pill{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(255,255,255,.78);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.9);border-radius:16px;
+  padding:10px 12px;text-align:center;margin-bottom:18px;
+}
+.hud-pill span{display:block;font-size:11px;color:var(--muted)}
+.hud-pill b{display:block;font-size:16px;font-weight:800;color:#0f172a;margin-top:2px}
+
+.recall-center{text-align:center;padding:26px 10px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.age-badge{background:rgba(15,23,42,.05);color:var(--text-sub);font-size:12px;padding:3px 10px;border-radius:8px;margin-bottom:10px}
+.recall-word{font-size:42px;font-weight:850;color:#0f172a;letter-spacing:-0.5px;margin:0}
+.recall-phonetic{color:var(--text-sub);font-size:15px;margin:8px 0 18px;display:flex;align-items:center;gap:8px;justify-content:center}
+.easy-pill{
+  border:0;background:rgba(15,23,42,.05);color:var(--text-sub);
+  padding:7px 16px;border-radius:999px;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .15s;
+}
+.easy-pill:hover{background:var(--mint-soft);color:var(--mint-dark)}
+.hint-tap{
+  margin-top:auto;padding:18px;color:var(--muted);font-size:13px;line-height:1.6;
+  cursor:pointer;border-radius:16px;width:100%;transition:background .15s;
+}
+.hint-tap:hover{background:rgba(255,255,255,.5)}
+.recall-actions{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:380px;width:100%;margin:8px auto 0}
+.recall-btn{
+  border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.92);
+  border-radius:20px;padding:22px 16px;font-size:17px;font-weight:800;
+  cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,.05);
+  transition:transform .12s, box-shadow .15s;
+}
+.recall-btn:active{transform:scale(.97)}
+.recall-btn.unknown{color:#ea580c}
+.recall-btn.known{color:var(--mint-dark)}
+
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.detail-word{font-size:32px;font-weight:850;color:#0f172a;margin:0}
+.dict-tabs{display:flex;gap:16px;border-bottom:1px solid rgba(15,23,42,.08);padding-bottom:8px;margin-bottom:12px}
+.dict-tab{font-size:14px;font-weight:700;color:var(--mint-dark);position:relative}
+.dict-tab::after{content:"";position:absolute;bottom:-9px;left:0;right:0;height:3px;background:var(--mint);border-radius:99px}
+.detail-section{
+  background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);
+  border-radius:18px;padding:15px 18px;margin-bottom:12px;text-align:left;
+}
+.detail-section .sec-lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+
+.input{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;outline:none;font-size:15px;width:100%}
+.input:focus{border-color:var(--mint)}
+.table-container{width:100%;overflow-x:auto}
+.table{width:100%;border-collapse:collapse;min-width:440px}
+.table th,.table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.table th{color:var(--muted);font-size:12px;font-weight:700}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+
+.test{max-width:720px;margin:0 auto}
+.test-card{text-align:center;min-height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:16px}
+.option{text-align:left;border:1px solid var(--line);background:#fff;padding:15px 16px;border-radius:14px;cursor:pointer;font-size:15px;transition:all .15s}
+.option:hover{border-color:var(--mint);background:var(--mint-soft)}
+.score{font-size:48px;font-weight:900;color:var(--mint-dark)}
+
+.guest-notice{
+  background:var(--amber-soft);border:1px solid var(--amber-border);
+  border-radius:16px;padding:10px 14px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  font-size:12px;color:#78350f;
+}
+
+/* 弹窗 & 认证 */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:1000;padding:15px}
+.modal.show{display:flex}
+.modal-box{width:min(480px,94vw);background:#fff;border-radius:26px;padding:26px;box-shadow:0 25px 50px -12px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.auth-tabs{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
+  background:#f1f5f9;padding:4px;border-radius:14px;margin-bottom:16px;
+}
+.auth-tab{
+  border:0;background:none;padding:9px 8px;border-radius:10px;
+  font-size:13px;font-weight:700;color:var(--text-sub);cursor:pointer;transition:all .15s;
+}
+.auth-tab.active{background:#fff;color:var(--mint-dark);box-shadow:0 2px 6px rgba(15,23,42,.06)}
+.inline-alert{
+  display:none;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;
+  margin-bottom:14px;border:1px solid transparent;
+}
+.inline-alert.err{display:block;background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.inline-alert.ok{display:block;background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.inline-alert.info{display:block;background:#fffbeb;border-color:#fde68a;color:#92400e}
+
+.logged-card{
+  background:linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%);
+  border:1px solid #a7f3d0;border-radius:18px;padding:18px;margin-bottom:18px;
+}
+.streak-celebrate{
+  background:linear-gradient(180deg, #dcf5ec 0%, #f5faf8 45%, #fdfaf2 100%);
+  text-align:center;padding:34px 24px 28px;
+}
+.flame-icon{
+  width:74px;height:74px;margin:0 auto 10px;border-radius:24px;
+  background:linear-gradient(135deg, #ffedd5, #fed7aa);
+  display:flex;align-items:center;justify-content:center;font-size:42px;
+  box-shadow:0 10px 24px rgba(249,115,22,.22);
+}
+.week-pill-card{
+  background:#fff;border-radius:18px;padding:16px 14px;margin:20px 0 22px;
+  box-shadow:0 6px 18px rgba(15,23,42,.04);
+}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;font-weight:700;color:#334155;margin-bottom:10px}
+.week-track{height:18px;background:#eef2f6;border-radius:999px;overflow:hidden;padding:2px}
+.week-fill{
+  height:100%;border-radius:999px;
+  background:linear-gradient(90deg, #f59e0b, #fbbf24);
+  display:flex;align-items:center;justify-content:flex-end;padding-right:5px;
+  color:#fff;font-size:10px;transition:width .35s ease;
+}
+
+#netlify-badge, iframe[src*="netlify"], div[style*="position: fixed"][style*="bottom"], [id^="netlify-"], .netlify-identity-menu{
+  display:none !important;visibility:hidden !important;pointer-events:none !important;opacity:0 !important;
+}
+
+@media(max-width:720px){
+  .shell{padding:14px 14px calc(88px + env(safe-area-inset-bottom, 0px))}
+  .report-grid,.options{grid-template-columns:1fr}
+  .ring-wrap{flex-direction:column;text-align:center}
+  .more-drawer-sheet{padding:16px 16px 22px}
+  .more-group{gap:8px}
+  .more-group-lbl{width:46px;font-size:11px}
+  /* 手机端顶部搜索框隐藏下拉面板，点击时直接跳入全屏查词页 */
+  .quick-search-drop{display:none !important}
+  .quick-search-input{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- 左上角折叠「更多功能」下拉收纳面板 -->
+<div class="more-drawer-mask" id="moreDrawerMask" onclick="if(event.target===this) closeMoreDrawer()">
+  <div class="more-drawer-sheet">
+    <div class="more-drawer-head">
+      <h3>更多功能</h3>
+      <button class="more-close-btn" onclick="closeMoreDrawer()" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="more-group">
+      <div class="more-group-lbl">巩固</div>
+      <div class="more-group-grid">
+        <button class="more-app-item" onclick="closeMoreDrawer();startTest();">
+          <div class="more-app-icon" style="background:#fef3c7;color:#d97706;">📝</div>
+          <span>单词测试</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();showPage('wrong');">
+          <div class="more-app-icon" style="background:#ffe4e6;color:#e11d48;">❌<i class="icon-badge" id="drawerWrongBadge" style="display:none;">0</i></div>
+          <span>错题本</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();startStudySession('due');">
+          <div class="more-app-icon" style="background:#ede9fe;color:#7c3aed;">🔄</div>
+          <span>专项复习</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();startWrongTest();">
+          <div class="more-app-icon" style="background:#e0f2fe;color:#0284c7;">🎯</div>
+          <span>错题消灭</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="more-group">
+      <div class="more-group-lbl">词典</div>
+      <div class="more-group-grid">
+        <button class="more-app-item" onclick="closeMoreDrawer();focusTopDictSearch();">
+          <div class="more-app-icon" style="background:#e0f2fe;color:#0284c7;">🔍</div>
+          <span>英汉查词</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();showPage('words');">
+          <div class="more-app-icon" style="background:#e6f8f1;color:#0d9488;">📚</div>
+          <span>我的词书</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();openDataPage('tab-today');">
+          <div class="more-app-icon" style="background:#fef9c3;color:#ca8a04;">📊</div>
+          <span>学习数据</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();openDataPage('tab-records');">
+          <div class="more-app-icon" style="background:#ffedd5;color:#ea580c;">📅</div>
+          <span>打卡日历</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="more-group">
+      <div class="more-group-lbl">设置</div>
+      <div class="more-group-grid">
+        <button class="more-app-item" onclick="toggleStudyOrderFromDrawer()">
+          <div class="more-app-icon" style="background:#e0f2fe;color:#0369a1;" id="drawerOrderIcon">🔀</div>
+          <span id="drawerOrderLabel">乱序模式</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();manualSyncCloud();">
+          <div class="more-app-icon" style="background:#ecfdf5;color:#059669;">☁️</div>
+          <span>同步云端</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();openLoginModal();">
+          <div class="more-app-icon" style="background:#f1f5f9;color:#334155;" id="drawerAccountIcon">👤</div>
+          <span id="drawerAccountLabel">账号中心</span>
+        </button>
+        <button class="more-app-item" onclick="closeMoreDrawer();showPage('study');">
+          <div class="more-app-icon" style="background:#dcfce7;color:#15803d;">📖</div>
+          <span>返回背词</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- 顶部极简栏（已删除右上角登录按钮，让界面更简洁专注） -->
+  <header class="topbar" id="appTopHeader">
+    <button class="more-grid-btn" onclick="openMoreDrawer()" title="更多功能" aria-label="更多功能">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9">
+        <rect x="2.5" y="2.5" width="6" height="6" rx="1.8"/>
+        <rect x="11.5" y="2.5" width="6" height="6" rx="1.8"/>
+        <rect x="2.5" y="11.5" width="6" height="6" rx="1.8"/>
+        <rect x="11.5" y="11.5" width="6" height="6" rx="1.8"/>
+      </svg>
+    </button>
+
+    <div class="brand-link" onclick="showPage('study')">yummy<i>word</i></div>
+
+    <div class="quick-search-wrap" id="quickSearchWrap">
+      <span class="quick-search-icon">🔍</span>
+      <input class="quick-search-input" id="topQuickSearch" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="英汉词典：搜索任意英文或中文..." onclick="handleTopSearchTrigger(event)" onfocus="handleTopSearchTrigger(event)" oninput="handleQuickSearchInput(this.value)" onkeydown="if(event.key==='Enter') executeImmediateDictSearch(this.value)">
+      <button type="button" class="quick-search-clear" id="quickSearchClearBtn" onclick="clearQuickSearch()" aria-label="清空">✕</button>
+      <div class="quick-search-drop" id="quickSearchDropdown"></div>
+    </div>
+  </header>
+
+  <!-- 页面 1（默认首页）：简洁背单词主屏 -->
+  <section id="study" class="page active">
+    <div id="studyArea"></div>
+  </section>
+
+  <!-- 手机端专属全屏词典搜索页面 -->
+  <section id="mobileSearch" class="page">
+    <div class="mobile-search-page">
+      <div class="mobile-search-bar">
+        <div class="mobile-search-box">
+          <span class="quick-search-icon">🔍</span>
+          <input class="mobile-search-input" id="mobileDictInput" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入英文单词或中文释义..." oninput="handleMobileDictInput(this.value)" onkeydown="if(event.key==='Enter') executeMobileDictSearch(this.value)">
+          <button type="button" class="quick-search-clear" id="mobileSearchClearBtn" onclick="clearMobileDictSearch()" aria-label="清空">✕</button>
+        </div>
+        <button type="button" class="mobile-search-cancel" onclick="closeMobileDictPage()">取消</button>
+      </div>
+      <div class="mobile-search-results" id="mobileSearchResults"></div>
+    </div>
+  </section>
+
+  <!-- 页面 2：学习数据 -->
+  <section id="data" class="page">
+    <div class="subpage-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn mini" onclick="showPage('study')">&lsaquo; 返回背单词</button>
+        <h1>学习数据</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="tag" id="cloudSyncBadge" style="display:none;">☁️ 云端已同步</span>
+        <button class="btn mini" onclick="manualSyncCloud()">🔄 同步云端</button>
+      </div>
+    </div>
+
+    <div class="data-tabs">
+      <button class="data-tab active" data-sub="tab-today" onclick="switchDataTab('tab-today', this)">今日成就</button>
+      <button class="data-tab" data-sub="tab-curve" onclick="switchDataTab('tab-curve', this)">记忆曲线</button>
+      <button class="data-tab" data-sub="tab-progress" onclick="switchDataTab('tab-progress', this)">学习进度</button>
+      <button class="data-tab" data-sub="tab-records" onclick="switchDataTab('tab-records', this)">学习记录</button>
+    </div>
+
+    <!-- Tab 1: 今日成就 -->
+    <div id="tab-today" class="subpanel active">
+      <div class="quote-hero">
+        <div class="quote-date">
+          <span class="day" id="quoteDayNum">4</span>
+          <span class="mon" id="quoteMonthYear">Dec 2026</span>
+        </div>
+        <p class="quote-en" id="quoteEn">Personality is to a man what perfume is to a flower.</p>
+        <p class="quote-zh" id="quoteZh">个性之于人正如芳香之于花。</p>
+      </div>
+
+      <div class="report-grid">
+        <div class="card">
+          <div class="title">
+            <span>今日复习报告</span>
+            <span class="tag warn" id="reviewQualityTag">今日已复习 0 词</span>
+          </div>
+          <div class="ring-wrap">
+            <div class="ring-box" id="reviewRingSvg"></div>
+            <div class="legend-list" id="reviewLegendList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">
+            <span>Review Words</span>
+            <span class="tag ok" id="todayGoalTag">先背 15 新词 · 再按节奏复习</span>
+          </div>
+          <div class="tri-metrics">
+            <div><b id="todayNewCount">0</b><span>今日新词</span></div>
+            <div><b id="todayReviewQuotaRatio">0</b><span>今日已复习</span></div>
+            <div><b id="todayNewRate">0%</b><span>新词认知率</span></div>
+          </div>
+          <div id="todayWeakMini"></div>
+
+          <button type="button" class="expand-toggle-bar" onclick="toggleLearnedWordsDrawer()">
+            <span id="expandLearnedLabel">📚 展开查看全部已学单词 (0 词)</span>
+            <span id="expandLearnedArrow">▾</span>
+          </button>
+          <div class="learned-drawer" id="learnedWordsDrawer"></div>
+
+          <button class="btn amber" style="width:100%;margin-top:12px;" onclick="startTest()">
+            📝 巩固练习今日已学词汇 &raquo;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: 记忆曲线 -->
+    <div id="tab-curve" class="subpanel">
+      <div class="amber-banner">
+        <b>记忆效果看得见 · 更智能</b>
+        <span>艾宾浩斯动态抗遗忘追踪</span>
+      </div>
+      <div class="folder-card">
+        <div class="folder-tab">学习记忆曲线</div>
+        <div style="display:flex;justify-content:flex-end;gap:14px;font-size:12px;margin-bottom:10px;">
+          <span><i class="dot" style="background:var(--mint)"></i>按复习进度推算（模型）</span>
+          <span><i class="dot" style="background:#fb923c"></i>未复习的自然遗忘（模型）</span>
+        </div>
+        <div id="memoryCurveChart" style="width:100%;overflow-x:auto;"></div>
+      </div>
+      <div class="card" style="padding:16px 20px;margin-bottom:12px;">
+        <b style="font-size:14px;">记忆曲线怎么看？</b>
+        <p class="muted" style="font-size:13px;margin:6px 0 0;line-height:1.6;">橙色曲线是艾宾浩斯遗忘规律的模型示意：学完后不复习，记忆会在几天内快速下降。绿色曲线是根据你已学单词的复习阶段推算的模型曲线（横轴为未来天数），仅供参考，不是实测数据。每组 15 个新词后会自动安排复习——新生先重复刚学的 15 词，之后每组复习 30 词；按节奏复习，绿线会保持在较高水平。</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: 学习进度 & 熟练度分布 -->
+    <div id="tab-progress" class="subpanel">
+      <div class="amber-banner">
+        <b>学习进度看得见 · 有计划</b>
+        <span>系统词库掌握全景</span>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+          <div style="width:68px;height:86px;border-radius:14px;background:linear-gradient(135deg,#fecdd3,#fde68a);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#881337;font-size:12px;text-align:center;padding:6px;flex-shrink:0;">
+            yummyword<br>核心词书
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <h3 style="margin:0 0 8px;font-size:18px;">当前学习词库总览</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-size:13px;">
+              <span class="tag warn">单词总量 / 剩余</span>
+              <span>已学 <b id="studiedOverTotal" style="color:var(--mint-dark)">加载中…</b> 词 · 剩余未学 <b id="remainingWords" style="color:#ea580c">…</b> 词</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;">
+              <span class="tag ok">当前进度</span>
+              <span id="bookStageText">正在稳步推进新词学习</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="folder-card">
+        <div class="folder-tab">单词书学习进度</div>
+        <div style="text-align:center;font-size:14px;font-weight:700;margin-bottom:14px;">
+          平均熟练度：<b id="avgStarScore" style="font-size:18px;color:#0f172a;">0.00</b> <span style="color:var(--amber)">★★★★★</span>
+        </div>
+        <div class="ring-wrap" style="justify-content:center;">
+          <div class="ring-box" style="width:150px;height:150px;" id="masteryDonutSvg"></div>
+          <div class="legend-list" style="max-width:300px;" id="masteryStarLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: 学习记录 & 多月份打卡日历 -->
+    <div id="tab-records" class="subpanel">
+      <div class="amber-banner">
+        <b>努力看得见 · 知道你在改变</b>
+        <button class="btn mini" onclick="manualSyncCloud()">🔄 同步云端</button>
+      </div>
+
+      <div class="folder-card">
+        <div class="folder-tab">单词学习记录</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div>
+            <span class="muted" style="font-size:13px;">累计学过单词总数</span>
+            <b id="totalStudiedBig" style="font-size:32px;font-weight:900;margin-left:10px;color:#0f172a;">0</b>
+          </div>
+          <span class="muted" style="font-size:12px;" id="recordDateStamp">数据截至今日</span>
+        </div>
+      </div>
+
+      <div class="folder-card">
+        <div class="folder-tab">单词测试记录</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center;">
+          <div>
+            <span class="muted" style="font-size:13px;">累计测试答对</span>
+            <b id="testRightTotal" style="font-size:26px;font-weight:850;margin-left:6px;">0</b>
+            <div style="margin-top:6px;"><button class="btn mini" onclick="startTest()">去测试 &rsaquo;</button></div>
+          </div>
+          <div style="border-left:1px solid var(--line);">
+            <span class="muted" style="font-size:13px;">测试正确率</span>
+            <b id="testAccuracyBig" style="font-size:26px;font-weight:850;margin-left:6px;color:var(--mint-dark);">0%</b>
+            <div style="margin-top:6px;"><button class="btn mini" onclick="showPage('wrong')">看错题 &rsaquo;</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="folder-card">
+        <div class="folder-tab">历史打卡日历</div>
+        <div class="cal-nav">
+          <div class="cal-nav-controls">
+            <button class="btn mini" onclick="changeCalMonth(-1)">&lsaquo; 上月</button>
+            <b style="font-size:15px;min-width:92px;text-align:center;" id="calMonthTitle">2026年12月</b>
+            <button class="btn mini" id="nextMonthBtn" onclick="changeCalMonth(1)">下月 &rsaquo;</button>
+            <button class="btn mini" id="resetThisMonthBtn" style="display:none;" onclick="resetCalToCurrentMonth()">本月</button>
+          </div>
+          <span class="tag ok" id="calStreakSummary">当月 0 天 · 累计 0 天 · 连续 0 天</span>
+        </div>
+        <div class="cal-grid" id="checkinCalendarGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页面 3：单词测试 -->
+  <section id="test" class="page">
+    <div class="subpage-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn mini" onclick="showPage('study')">&lsaquo; 返回背单词</button>
+        <h1>📝 单词测试</h1>
+      </div>
+    </div>
+    <div class="test">
+      <div id="testArea" class="card test-card">
+        <h2>准备好检验记忆成果了吗？</h2>
+        <p class="muted">将从你已学过的词汇中随机抽取英译中、中译英题型</p>
+        <button class="btn primary pill" onclick="startTest()">开始测试已学单词</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页面 4：错题本 -->
+  <section id="wrong" class="page">
+    <div class="subpage-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn mini" onclick="showPage('study')">&lsaquo; 返回背单词</button>
+        <h1>❌ 错题本</h1>
+      </div>
+      <button class="btn primary mini" onclick="startWrongTest()">📝 错题专项测试</button>
+    </div>
+    <div class="card" id="wrongArea"></div>
+  </section>
+
+  <!-- 页面 5：我的背词书与生词本 -->
+  <section id="words" class="page">
+    <div class="subpage-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn mini" onclick="showPage('study')">&lsaquo; 返回背单词</button>
+        <h1>📚 我的词书与生词本</h1>
+      </div>
+    </div>
+    <div class="card">
+      <div style="margin-bottom:14px;">
+        <input class="input" id="search" placeholder="筛选当前词书中的英文或中文释义..." oninput="renderWords()">
+      </div>
+      <div class="table-container"><div id="wordArea"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- 词典详情弹窗（点击任意查词结果弹出） -->
+<div class="modal" id="dictDetailModal" onclick="if(event.target===this) closeDictDetailModal()">
+  <div class="modal-box" id="dictDetailContent"></div>
+</div>
+
+<!-- 火焰连续打卡庆贺弹窗 -->
+<div class="modal" id="streakModal">
+  <div class="modal-box streak-celebrate">
+    <div class="flame-icon">🔥</div>
+    <div id="streakConsecutiveDays" style="font-size:56px;font-weight:900;color:#0f2942;line-height:1;">1</div>
+    <div style="font-size:20px;font-weight:800;color:#1e293b;margin-top:8px;">天连续打卡啦！</div>
+    <p id="streakSummaryText" class="muted" style="font-size:13px;margin:8px 0 0;">累计打卡 1 天 · 本组学习与附加复习已完成</p>
+
+    <div class="week-pill-card">
+      <div class="week-days">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="week-track">
+        <div class="week-fill" id="weekProgressFill" style="width:20%;">✦</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn primary pill" style="width:100%;" onclick="closeStreakModal();startTestLastBatch();">📝 趁热测试本组词汇</button>
+      <button class="btn pill" style="width:100%;" onclick="closeStreakModal();showPage('study');">继续</button>
+    </div>
+  </div>
+</div>
+
+<!-- 账号登录 / 注册弹窗 -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <!-- 视图 A：已登录状态卡片 -->
+    <div id="loggedInView" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;">账号中心</h3>
+        <span class="tag ok" style="font-size:13px;padding:5px 12px;">✅ 已登录</span>
+      </div>
+      <div class="logged-card">
+        <div style="font-size:12px;color:var(--mint-dark);font-weight:700;margin-bottom:4px;">当前已登录学生账号</div>
+        <div id="loggedAccountDisplay" style="font-size:22px;font-weight:850;color:#0f172a;margin-bottom:6px;">student01</div>
+        <div style="font-size:12px;color:var(--text-sub);line-height:1.6;">
+          • 状态：<b>已登录</b>（学习进度、生词本与打卡记录已绑定当前账号）<br>
+          • 同步说明：支持跨设备同步，登录本账号即可继续个人学习进度
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <button class="btn primary" onclick="manualSyncCloud()">🔄 同步云端进度</button>
+        <button class="btn" onclick="switchToAuthTabs('login')">🔀 切换其他账号</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <button class="btn" style="color:var(--bad);border-color:#fecaca;" onclick="handleLogout()">🚪 退出登录</button>
+        <button class="btn" onclick="closeLoginModal()">关闭</button>
+      </div>
+    </div>
+
+    <!-- 视图 B：未登录 / 新账号注册 -->
+    <div id="loginFormView">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="modalTitle" style="margin:0;">学生账号登录 / 注册</h3>
+        <button class="btn mini" onclick="closeLoginModal()">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-authmode="login" onclick="switchAuthTab('login', this)">账号密码登录</button>
+        <button type="button" class="auth-tab" data-authmode="register" onclick="switchAuthTab('register', this)">新账号注册</button>
+      </div>
+
+      <div id="authInlineMsg" class="inline-alert"></div>
+
+      <!-- 模式 1：账号密码登录 -->
+      <div id="authPanel-login">
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label style="font-size:12px;color:var(--muted);">student 账号（student + 数字）*</label>
+            <input class="input" id="loginEmailInput" placeholder="例如：student01" oninput="this.value=this.value.replace(/\s+/g,'')" onkeydown="if(event.key==='Enter') handleLogin()">
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">密码 *</label>
+            <input class="input" type="password" id="loginPasswordInput" placeholder="请输入登录密码" onkeydown="if(event.key==='Enter') handleLogin()">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px;">
+          <button class="btn" onclick="closeLoginModal()">取消</button>
+          <button class="btn primary" id="submitLoginBtn" onclick="handleLogin()">立即登录</button>
+        </div>
+      </div>
+
+      <!-- 模式 2：注册 -->
+      <div id="authPanel-register" style="display:none;">
+        <div style="background:#f8fbf9;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--text-sub);margin-bottom:12px;line-height:1.55;">
+          <b>注册说明：</b>账号须以 <code>student</code> 开头加任意数字（如 <code>student01</code>），数字编号不可重复；自行设置密码；每个网络 IP 仅允许注册 1 个账号。
+        </div>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <label style="font-size:12px;color:var(--muted);">student 账号（student + 任意数字）*</label>
+            <input class="input" id="regStudentInput" placeholder="例如：student01、student208" oninput="this.value=this.value.replace(/\s+/g,'')">
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">设置密码（至少 6 位）*</label>
+            <input class="input" type="password" id="regPasswordInput" placeholder="请设置您的登录密码">
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">确认密码 *</label>
+            <input class="input" type="password" id="regPasswordConfirmInput" placeholder="请再次输入密码" onkeydown="if(event.key==='Enter') handleRegisterOption1()">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px;">
+          <button class="btn" onclick="closeLoginModal()">取消</button>
+          <button class="btn primary" id="regSubmitBtn" onclick="handleRegisterOption1()">完成注册并登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qmyuzpedlhgwjqxiluug.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_YvJ0AFQIsFQXv-T3ohRJPw_HhY7jigy";
+
+let spClient = null, isCloudEnabled = false;
+try {
+  if (SUPABASE_URL && !SUPABASE_URL.includes("你的_SUPABASE_URL")) {
+    spClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    });
+    isCloudEnabled = true;
+  }
+} catch (e) {}
+
+let db = [];
+let vocabCatalogCache = null;
+let vocabReady = false; // 词库 CSV 加载完成标志：未完成前各视图只显示加载状态，避免先闪假数字再跳变
+let lastLearnedBatch = [];
+let cloudSaveTimer = null;
+let isSyncingNow = false;
+const DAY_MS = 86400000;
+let studyOrderMode = 'shuffle';
+let isLearnedDrawerOpen = false;
+
+// 词典搜索缓存与防抖
+window.__dictResultCache = {};
+let quickSearchTimer = null;
+let mobileSearchTimer = null;
+let pageBeforeMobileSearch = 'study';
+
+// 核心节奏：先背 15 个新词，随后附加 30 个复习词汇
+const NEW_WORDS_PER_GROUP = 15;
+const ATTACHED_REVIEW_COUNT = 30;
+const EBBINGHAUS_INTERVALS = [0, 1, 2, 4, 7, 15, 30];
+
+let calViewYear = new Date().getFullYear();
+let calViewMonth = new Date().getMonth();
+
+const DAILY_QUOTES = [
+  { en: "Personality is to a man what perfume is to a flower.", zh: "个性之于人正如芳香之于花。" },
+  { en: "Small daily improvements over time lead to stunning results.", zh: "日复一日的小进步，终将带来惊人的蜕变。" },
+  { en: "The limits of my language mean the limits of my world.", zh: "语言的边界，就是世界的边界。" },
+  { en: "Success is the sum of small efforts, repeated day in and day out.", zh: "成功就是日复一日微小努力的总和。" }
+];
+
+function isMobileViewport() {
+  return window.innerWidth <= 720;
+}
+
+/* 左上角折叠「更多功能」抽屉控制 */
+function openMoreDrawer() {
+  updateDrawerBadges();
+  document.getElementById('moreDrawerMask').classList.add('show');
+}
+function closeMoreDrawer() {
+  document.getElementById('moreDrawerMask').classList.remove('show');
+}
+function focusTopDictSearch() {
+  if (isMobileViewport()) {
+    openMobileDictPage();
+    return;
+  }
+  showPage('study');
+  const inp = document.getElementById('topQuickSearch');
+  if (inp) {
+    inp.focus();
+    handleDesktopSearchFocus();
+  }
+}
+function updateDrawerBadges() {
+  const wrongCnt = db.filter(x => Number(x.wrong) > 0).length;
+  const b1 = document.getElementById('drawerWrongBadge');
+  const b2 = document.getElementById('homeWrongBadge');
+  [b1, b2].forEach(el => {
+    if (!el) return;
+    if (wrongCnt > 0) {
+      el.style.display = 'inline-block';
+      el.textContent = wrongCnt > 99 ? '99+' : wrongCnt;
+    } else {
+      el.style.display = 'none';
+    }
+  });
+  const orderIcon = document.getElementById('drawerOrderIcon');
+  const orderLbl = document.getElementById('drawerOrderLabel');
+  if (orderIcon) orderIcon.textContent = studyOrderMode === 'shuffle' ? '🔀' : '🔤';
+  if (orderLbl) orderLbl.textContent = studyOrderMode === 'shuffle' ? '当前：乱序' : '当前：A→Z';
+}
+function toggleStudyOrderFromDrawer() {
+  studyOrderMode = studyOrderMode === 'shuffle' ? 'alpha' : 'shuffle';
+  localStorage.setItem(getScopedStorageKey('study_order'), studyOrderMode);
+  updateDrawerBadges();
+  renderStudyHome();
+}
+function openDataPage(subTabId = 'tab-today') {
+  showPage('data');
+  const btn = document.querySelector(`.data-tab[data-sub="${subTabId}"]`);
+  switchDataTab(subTabId, btn);
+}
+
+/* ======================== 手机端全屏查词页与电脑端下拉查词引擎 ======================== */
+const EXAM_TAG_MAP = {
+  zk: '中考', gk: '高考', cet4: '四级', cet6: '六级',
+  ky: '考研', toefl: '托福', ielts: '雅思', gre: 'GRE'
+};
+const EXCHANGE_MAP = {
+  p: '过去式', d: '过去分词', i: '现在分词',
+  '3': '第三人称单数', r: '比较级', t: '最高级', s: '复数', '0': '词根原型'
+};
+
+function parseExamTags(tagStr) {
+  if (!tagStr) return [];
+  return String(tagStr).trim().split(/\s+/).map(k => EXAM_TAG_MAP[k.toLowerCase()] || k.toUpperCase()).filter(Boolean);
+}
+
+function parseExchangePairs(exStr) {
+  if (!exStr) return [];
+  const pairs = [];
+  String(exStr).split('/').forEach(part => {
+    const idx = part.indexOf(':');
+    if (idx > 0) {
+      const code = part.slice(0, idx).trim();
+      const val = part.slice(idx + 1).trim();
+      if (EXCHANGE_MAP[code] && val) {
+        pairs.push({ label: EXCHANGE_MAP[code], value: val });
+      }
+    }
+  });
+  return pairs;
+}
+
+function getDictSearchHistory() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('wordflow_dict_history') || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function pushDictSearchHistory(word) {
+  const clean = String(word || '').trim();
+  if (!clean) return;
+  let arr = getDictSearchHistory().filter(w => w.toLowerCase() !== clean.toLowerCase());
+  arr.unshift(clean);
+  arr = arr.slice(0, 8);
+  localStorage.setItem('wordflow_dict_history', JSON.stringify(arr));
+}
+
+function clearDictSearchHistory() {
+  localStorage.removeItem('wordflow_dict_history');
+  if (isMobileViewport() && document.getElementById('mobileSearch').classList.contains('active')) {
+    renderMobileEmptyState();
+  } else {
+    handleDesktopSearchFocus();
+  }
+}
+
+/* 顶部搜索框点击/聚焦分流：手机端跳新页，电脑端展开下拉 */
+function handleTopSearchTrigger(e) {
+  if (isMobileViewport()) {
+    if (e) e.preventDefault();
+    const topInp = document.getElementById('topQuickSearch');
+    if (topInp) topInp.blur();
+    openMobileDictPage();
+    return;
+  }
+  handleDesktopSearchFocus();
+}
+
+function openMobileDictPage() {
+  const activePage = document.querySelector('.page.active');
+  if (activePage && activePage.id !== 'mobileSearch') {
+    pageBeforeMobileSearch = activePage.id;
+  }
+  const topVal = (document.getElementById('topQuickSearch')?.value || '').trim();
+  showPage('mobileSearch');
+
+  const mInput = document.getElementById('mobileDictInput');
+  const mClear = document.getElementById('mobileSearchClearBtn');
+  if (mInput) {
+    mInput.value = topVal;
+    if (mClear) mClear.classList.toggle('show', topVal.length > 0);
+    if (topVal) {
+      executeMobileDictSearch(topVal);
+    } else {
+      renderMobileEmptyState();
+    }
+    // 同步聚焦新页面的干净输入框，保证光标居中不偏移
+    mInput.focus();
+  }
+}
+
+function closeMobileDictPage() {
+  const mInput = document.getElementById('mobileDictInput');
+  if (mInput) mInput.blur();
+  showPage(pageBeforeMobileSearch || 'study');
+}
+
+function renderMobileEmptyState() {
+  const box = document.getElementById('mobileSearchResults');
+  if (!box) return;
+  const hist = getDictSearchHistory();
+  if (!hist.length) {
+    box.innerHTML = `<div class="muted" style="padding:26px 12px;text-align:center;font-size:13px;line-height:1.6;">输入任意英文单词（如 <b>resilient</b>）<br>或中文释义（如 <b>坚韧</b>）即可实时查词</div>`;
+  } else {
+    box.innerHTML = `
+      <div class="qs-sec-hdr">
+        <span>最近查词历史</span>
+        <span style="cursor:pointer;color:var(--mint-dark);" onclick="clearDictSearchHistory()">清空</span>
+      </div>
+      <div class="qs-history-chips">
+        ${hist.map(w => `<button type="button" class="qs-chip" onclick="applyMobileHistoryWord('${esc(w).replace(/'/g, "\\'")}')">${esc(w)}</button>`).join('')}
+      </div>
+    `;
+  }
+}
+
+function applyMobileHistoryWord(w) {
+  const mInput = document.getElementById('mobileDictInput');
+  const mClear = document.getElementById('mobileSearchClearBtn');
+  if (mInput) mInput.value = w;
+  if (mClear) mClear.classList.add('show');
+  executeMobileDictSearch(w);
+}
+
+function clearMobileDictSearch() {
+  const mInput = document.getElementById('mobileDictInput');
+  const mClear = document.getElementById('mobileSearchClearBtn');
+  if (mInput) { mInput.value = ''; mInput.focus(); }
+  if (mClear) mClear.classList.remove('show');
+  renderMobileEmptyState();
+}
+
+function handleMobileDictInput(val) {
+  const q = String(val || '').trim();
+  const mClear = document.getElementById('mobileSearchClearBtn');
+  if (mClear) mClear.classList.toggle('show', q.length > 0);
+
+  if (!q) {
+    renderMobileEmptyState();
+    return;
+  }
+  clearTimeout(mobileSearchTimer);
+  mobileSearchTimer = setTimeout(() => executeHybridDictionarySearch(q, 'mobileSearchResults'), 220);
+}
+
+function executeMobileDictSearch(val) {
+  const q = String(val || '').trim();
+  if (!q) return;
+  clearTimeout(mobileSearchTimer);
+  executeHybridDictionarySearch(q, 'mobileSearchResults');
+}
+
+/* 电脑端搜索逻辑 */
+function clearQuickSearch() {
+  const inp = document.getElementById('topQuickSearch');
+  const clr = document.getElementById('quickSearchClearBtn');
+  const drop = document.getElementById('quickSearchDropdown');
+  if (inp) { inp.value = ''; inp.focus(); }
+  if (clr) clr.classList.remove('show');
+  if (drop) handleDesktopSearchFocus();
+}
+
+function handleDesktopSearchFocus() {
+  if (isMobileViewport()) return;
+  const inp = document.getElementById('topQuickSearch');
+  const val = (inp ? inp.value : '').trim();
+  if (val) {
+    executeImmediateDictSearch(val);
+    return;
+  }
+  const hist = getDictSearchHistory();
+  const drop = document.getElementById('quickSearchDropdown');
+  if (!drop) return;
+  if (!hist.length) {
+    drop.innerHTML = `<div class="muted" style="padding:14px;text-align:center;font-size:12px;">输入任意英文单词（如 <b>resilient</b>）或中文释义（如 <b>坚韧</b>）即可查词</div>`;
+  } else {
+    drop.innerHTML = `
+      <div class="qs-sec-hdr">
+        <span>最近查词历史</span>
+        <span style="cursor:pointer;color:var(--mint-dark);" onclick="clearDictSearchHistory()">清空</span>
+      </div>
+      <div class="qs-history-chips">
+        ${hist.map(w => `<button type="button" class="qs-chip" onclick="applyHistoryWord('${esc(w).replace(/'/g, "\\'")}')">${esc(w)}</button>`).join('')}
+      </div>
+    `;
+  }
+  drop.classList.add('show');
+}
+
+function applyHistoryWord(w) {
+  const inp = document.getElementById('topQuickSearch');
+  const clr = document.getElementById('quickSearchClearBtn');
+  if (inp) inp.value = w;
+  if (clr) clr.classList.add('show');
+  executeImmediateDictSearch(w);
+}
+
+function handleQuickSearchInput(val) {
+  if (isMobileViewport()) return;
+  const q = String(val || '').trim();
+  const clr = document.getElementById('quickSearchClearBtn');
+  if (clr) clr.classList.toggle('show', q.length > 0);
+
+  if (!q) {
+    handleDesktopSearchFocus();
+    return;
+  }
+  clearTimeout(quickSearchTimer);
+  quickSearchTimer = setTimeout(() => executeHybridDictionarySearch(q, 'quickSearchDropdown'), 240);
+}
+
+function executeImmediateDictSearch(val) {
+  if (isMobileViewport()) {
+    openMobileDictPage();
+    return;
+  }
+  const q = String(val || '').trim();
+  if (!q) return;
+  clearTimeout(quickSearchTimer);
+  executeHybridDictionarySearch(q, 'quickSearchDropdown');
+}
+
+
+/* ---------- 查词回退工具：词干还原 + 近形建议（A3） ---------- */
+function escapeLikePattern(s) {
+  return String(s || '').replace(/[%_\\]/g, ch => '\\' + ch);
+}
+function stemCandidates(raw) {
+  const w = String(raw || '').toLowerCase().trim();
+  if (!w || /[^a-z'-]/.test(w)) return [];
+  const out = new Set();
+  const add = v => { if (v && v !== w && v.length >= 2) out.add(v); };
+  // 不规则动词/名词反查（复用下方 IRREG_VERBS / IRREG_PLURALS 表，运行时已定义）
+  try {
+    for (const [base, forms] of Object.entries(IRREG_VERBS)) {
+      if (forms.some(f => f.split('/').includes(w))) add(base);
+    }
+    for (const [base, plural] of Object.entries(IRREG_PLURALS)) {
+      if (plural === w) add(base);
+    }
+  } catch (e) {}
+  const irrExtra = { better: 'good', best: 'good', worse: 'bad', worst: 'bad', was: 'be', were: 'be', been: 'be', being: 'be', has: 'have', does: 'do', did: 'do', done: 'do', went: 'go', gone: 'go', goes: 'go', said: 'say', took: 'take', children: 'child', men: 'man', women: 'woman', teeth: 'tooth', feet: 'foot', mice: 'mouse', geese: 'goose', people: 'person' };
+  if (irrExtra[w]) add(irrExtra[w]);
+  if (w.endsWith('ies') && w.length > 3) add(w.slice(0, -3) + 'y');
+  if (w.endsWith('ied') && w.length > 3) add(w.slice(0, -3) + 'y');
+  if (w.endsWith('ier') && w.length > 3) add(w.slice(0, -3) + 'y');
+  if (w.endsWith('iest') && w.length > 4) add(w.slice(0, -4) + 'y');
+  if (w.endsWith('ves') && w.length > 3) { add(w.slice(0, -3) + 'f'); add(w.slice(0, -3) + 'fe'); }
+  if (w.endsWith('ing') && w.length > 4) {
+    const s = w.slice(0, -3); add(s); add(s + 'e');
+    if (s.length >= 2 && s[s.length - 1] === s[s.length - 2]) add(s.slice(0, -1));
+  }
+  if (w.endsWith('ed') && w.length > 3) {
+    const s = w.slice(0, -2); add(s); add(s + 'e');
+    if (s.length >= 2 && s[s.length - 1] === s[s.length - 2]) add(s.slice(0, -1));
+  }
+  if (w.endsWith('est') && w.length > 4) { const s = w.slice(0, -3); add(s); add(s + 'e'); if (s.length >= 2 && s[s.length - 1] === s[s.length - 2]) add(s.slice(0, -1)); }
+  if (w.endsWith('er') && w.length > 3) { const s = w.slice(0, -2); add(s); add(s + 'e'); if (s.length >= 2 && s[s.length - 1] === s[s.length - 2]) add(s.slice(0, -1)); }
+  if (w.endsWith('es') && w.length > 2) add(w.slice(0, -2));
+  if (w.endsWith('s') && !w.endsWith('ss') && w.length > 2) add(w.slice(0, -1));
+  if (w.endsWith('ly') && w.length > 3) add(w.slice(0, -2));
+  return [...out];
+}
+function editDistanceCapped(a, b, cap) {
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > cap) return cap + 1;
+  let prev = Array.from({ length: lb + 1 }, (_, i) => i);
+  for (let i = 1; i <= la; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= lb; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > cap) return cap + 1;
+    prev = cur;
+  }
+  return prev[lb];
+}
+function nearFormSuggestions(qLower, extraWords = []) {
+  if (!qLower || qLower.length < 3 || /[^a-z'-]/.test(qLower)) return [];
+  const cap = qLower.length <= 4 ? 1 : 2;
+  const seen = new Set([qLower]);
+  const scored = [];
+  const consider = word => {
+    const w = String(word || '').toLowerCase();
+    if (!w || seen.has(w) || w.includes(' ')) return;
+    seen.add(w);
+    if (Math.abs(w.length - qLower.length) > cap) return;
+    if (w[0] !== qLower[0] && editDistanceCapped(qLower, w, cap) > 1) return;
+    const d = editDistanceCapped(qLower, w, cap);
+    if (d <= cap) scored.push({ word: w, d });
+  };
+  db.forEach(x => consider(x.word));
+  extraWords.forEach(consider);
+  scored.sort((a, b) => a.d - b.d || a.word.localeCompare(b.word));
+  return scored.slice(0, 5).map(s => s.word);
+}
+
+/* 通用双层混合检索引擎（同时服务电脑端下拉面板与手机端全屏查词页） */
+async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quickSearchDropdown') {
+  const qLower = rawQuery.toLowerCase();
+  const container = document.getElementById(targetContainerId);
+  if (!container) return;
+
+  container.innerHTML = `<div class="muted" style="padding:18px;text-align:center;font-size:13px;">🔍 正在检索词典“${esc(rawQuery)}”...</div>`;
+  if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
+
+  // 第一层：检索本地背词书（words.csv + 已加入的生词）——精确 → 词干回退 → 子串
+  const isEnglishQuery = !/[\u4e00-\u9fa5]/.test(rawQuery);
+  const stems = isEnglishQuery ? stemCandidates(qLower) : [];
+  const localExact = db.filter(x => x.word.toLowerCase() === qLower);
+  const localStem = localExact.length ? [] : db.filter(x => stems.includes(x.word.toLowerCase()));
+  const localPartial = db.filter(x => x.word.toLowerCase() !== qLower && !stems.includes(x.word.toLowerCase()) && (x.word.toLowerCase().includes(qLower) || x.meaning.includes(rawQuery)));
+  const localMatches = [...localExact, ...localStem, ...localPartial].slice(0, 5);
+
+  const localWordSet = new Set(localMatches.map(x => x.word.toLowerCase()));
+  let cloudMatches = [];
+
+  // 第二层：检索 Supabase 全量 dictionary 表
+  if (isCloudEnabled && spClient) {
+    try {
+      const isChinese = /[\u4e00-\u9fa5]/.test(rawQuery);
+      let queryBuilder = spClient
+        .from('dictionary')
+        .select('word, phonetic, meaning, tag, exchange')
+        .limit(12);
+
+      let data = null;
+      if (isChinese) {
+        queryBuilder = queryBuilder.ilike('meaning', `%${escapeLikePattern(rawQuery)}%`);
+        ({ data } = await queryBuilder);
+      } else {
+        const cols = 'word, phonetic, meaning, tag, exchange';
+        const runQ = async build => { try { const r = await build(spClient.from('dictionary').select(cols)); return Array.isArray(r.data) ? r.data : []; } catch (e) { return []; } };
+        // 1) 精确匹配
+        data = await runQ(q => q.eq('word_lower', qLower).limit(5));
+        // 2) 词首前缀
+        if (!data.length) data = await runQ(q => q.ilike('word_lower', `${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
+        // 3) 词干回退（went→go、apples→apple）
+        if (!data.length) {
+          for (const st of stems) {
+            data = await runQ(q => q.eq('word_lower', st).limit(3));
+            if (data.length) break;
+          }
+        }
+        // 4) 包含匹配兜底
+        if (!data.length) data = await runQ(q => q.ilike('word_lower', `%${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
+      }
+      if (Array.isArray(data)) {
+        // 云端同名词条的词形变化/考试标签合并到本地词条上，详情页可直接展示
+        const cloudByWord = new Map(data.map(item => [String(item.word || '').toLowerCase(), item]));
+        localMatches.forEach(x => {
+          const c = cloudByWord.get(x.word.toLowerCase());
+          if (c) { x.__cloudExchange = c.exchange || ''; x.__cloudTag = c.tag || ''; }
+        });
+        cloudMatches = data.filter(item => !localWordSet.has(item.word.toLowerCase())).slice(0, 10);
+      }
+    } catch (e) {}
+  }
+
+  const hasExactHit = localMatches.some(x => x.word.toLowerCase() === qLower) || cloudMatches.some(x => String(x.word || '').toLowerCase() === qLower)
+    || localStem.length > 0 || cloudMatches.some(x => stems.includes(String(x.word || '').toLowerCase()));
+  const suggestions = hasExactHit ? [] : nearFormSuggestions(qLower, cloudMatches.map(x => x.word));
+  const suggestionHtml = suggestions.length ? `
+    <div style="padding:12px 16px 4px;">
+      <div class="muted" style="font-size:12px;margin-bottom:8px;">你是不是想查：</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">${suggestions.map(w => `<button type="button" class="btn mini" onclick="executeHybridDictionarySearch('${esc(w)}', '${targetContainerId}')">${esc(w)}</button>`).join('')}</div>
+    </div>` : '';
+
+  if (!localMatches.length && !cloudMatches.length) {
+    container.innerHTML = `<div class="muted" style="padding:20px;text-align:center;font-size:13px;">词典中暂未找到“<b>${esc(rawQuery)}</b>”，请检查拼写后重试</div>` + suggestionHtml;
+    if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
+    return;
+  }
+
+  window.__dictResultCache = {};
+  let html = '';
+
+  if (localMatches.length) {
+    html += `<div class="qs-sec-hdr"><span>我的词书（已收录）</span><span>点击查看详情</span></div>`;
+    html += localMatches.map((x, idx) => {
+      const cacheKey = 'loc_' + idx;
+      window.__dictResultCache[cacheKey] = {
+        word: x.word, phonetic: x.phonetic || '', meaning: x.meaning || '',
+        tag: x.__cloudTag || '', exchange: x.__cloudExchange || '', example: x.example || '', translation: x.translation || '', inBook: true
+      };
+      return `
+        <div class="qs-item" onclick="openDictDetailModal('${cacheKey}')">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <b style="color:#0f172a;font-size:15px;">${esc(x.word)}</b>
+              <span class="muted" style="font-size:12px;">${esc(x.phonetic || '')}</span>
+            </div>
+            <div class="muted" style="font-size:13px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.meaning)}</div>
+          </div>
+          <span class="tag ${x.studied ? 'ok' : 'warn'}" style="font-size:11px;flex-shrink:0;">${x.studied ? '已背诵' : '待背诵'}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (cloudMatches.length) {
+    html += `<div class="qs-sec-hdr" style="${localMatches.length ? 'border-top:1px solid var(--line);margin-top:6px;padding-top:8px;' : ''}"><span>云端英汉词典</span><span>支持加入生词本</span></div>`;
+    html += cloudMatches.map((x, idx) => {
+      const cacheKey = 'cld_' + idx;
+      const localHit = db.find(item => item.word.toLowerCase() === x.word.toLowerCase());
+      const alreadyInDb = Boolean(localHit);
+      window.__dictResultCache[cacheKey] = {
+        word: x.word, phonetic: x.phonetic || '', meaning: x.meaning || '',
+        tag: x.tag || '', exchange: x.exchange || '',
+        // 云端词条补上本地词书的双语例句（若本地有）
+        example: localHit ? (localHit.example || '') : '', translation: localHit ? (localHit.translation || '') : '',
+        inBook: alreadyInDb
+      };
+      const examTags = parseExamTags(x.tag).slice(0, 3);
+      return `
+        <div class="qs-item" style="align-items:flex-start;" onclick="openDictDetailModal('${cacheKey}')">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <b style="color:#0f172a;font-size:15px;">${esc(x.word)}</b>
+              <span class="muted" style="font-size:12px;">${esc(x.phonetic || '')}</span>
+              ${examTags.map(t => `<span class="dict-exam-pill">${esc(t)}</span>`).join('')}
+            </div>
+            <div class="muted" style="font-size:13px;margin-top:4px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(x.meaning)}</div>
+          </div>
+          ${alreadyInDb
+            ? `<span class="tag ok" style="font-size:11px;flex-shrink:0;">已在词库</span>`
+            : `<button type="button" class="btn mini primary" style="flex-shrink:0;" onclick="event.stopPropagation();addDictWordFromCache('${cacheKey}', this)">+ 生词本</button>`
+          }
+        </div>
+      `;
+    }).join('');
+  }
+
+  container.innerHTML = suggestionHtml + html;
+  if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
+}
+
+// ---------- 词形变化规则生成（云端 exchange 无数据时的兜底，展示时标注“规则生成”） ----------
+const IRREG_VERBS = {
+  be: ['was/were', 'been'], become: ['became', 'become'], begin: ['began', 'begun'], bite: ['bit', 'bitten'],
+  blow: ['blew', 'blown'], break: ['broke', 'broken'], bring: ['brought', 'brought'], build: ['built', 'built'],
+  buy: ['bought', 'bought'], catch: ['caught', 'caught'], choose: ['chose', 'chosen'], come: ['came', 'come'],
+  cut: ['cut', 'cut'], deal: ['dealt', 'dealt'], dig: ['dug', 'dug'], do: ['did', 'done'], draw: ['drew', 'drawn'],
+  drink: ['drank', 'drunk'], drive: ['drove', 'driven'], eat: ['ate', 'eaten'], fall: ['fell', 'fallen'],
+  feed: ['fed', 'fed'], feel: ['felt', 'felt'], fight: ['fought', 'fought'], find: ['found', 'found'],
+  fly: ['flew', 'flown'], forget: ['forgot', 'forgotten'], forgive: ['forgave', 'forgiven'], freeze: ['froze', 'frozen'],
+  get: ['got', 'got'], give: ['gave', 'given'], go: ['went', 'gone'], grow: ['grew', 'grown'], hang: ['hung', 'hung'],
+  have: ['had', 'had'], hear: ['heard', 'heard'], hide: ['hid', 'hidden'], hit: ['hit', 'hit'], hold: ['held', 'held'],
+  hurt: ['hurt', 'hurt'], keep: ['kept', 'kept'], know: ['knew', 'known'], lay: ['laid', 'laid'], lead: ['led', 'led'],
+  leave: ['left', 'left'], lend: ['lent', 'lent'], let: ['let', 'let'], lie: ['lay', 'lain'], lose: ['lost', 'lost'],
+  make: ['made', 'made'], mean: ['meant', 'meant'], meet: ['met', 'met'], pay: ['paid', 'paid'], put: ['put', 'put'],
+  read: ['read', 'read'], ride: ['rode', 'ridden'], ring: ['rang', 'rung'], rise: ['rose', 'risen'], run: ['ran', 'run'],
+  say: ['said', 'said'], see: ['saw', 'seen'], sell: ['sold', 'sold'], send: ['sent', 'sent'], set: ['set', 'set'],
+  shake: ['shook', 'shaken'], shine: ['shone', 'shone'], shoot: ['shot', 'shot'], show: ['showed', 'shown'],
+  sing: ['sang', 'sung'], sink: ['sank', 'sunk'], sit: ['sat', 'sat'], sleep: ['slept', 'slept'], speak: ['spoke', 'spoken'],
+  spend: ['spent', 'spent'], spread: ['spread', 'spread'], stand: ['stood', 'stood'], steal: ['stole', 'stolen'],
+  stick: ['stuck', 'stuck'], swim: ['swam', 'swum'], take: ['took', 'taken'], teach: ['taught', 'taught'],
+  tear: ['tore', 'torn'], tell: ['told', 'told'], think: ['thought', 'thought'], throw: ['threw', 'thrown'],
+  understand: ['understood', 'understood'], wake: ['woke', 'woken'], wear: ['wore', 'worn'], win: ['won', 'won'],
+  write: ['wrote', 'written']
+};
+const IRREG_PLURALS = {
+  child: 'children', man: 'men', woman: 'women', tooth: 'teeth', foot: 'feet', mouse: 'mice', goose: 'geese',
+  sheep: 'sheep', fish: 'fish', deer: 'deer', leaf: 'leaves', life: 'lives', knife: 'knives', wife: 'wives',
+  wolf: 'wolves', potato: 'potatoes', tomato: 'tomatoes', hero: 'heroes', photo: 'photos', piano: 'pianos',
+  phenomenon: 'phenomena', criterion: 'criteria', analysis: 'analyses', thesis: 'theses', crisis: 'crises'
+};
+const COMMON_VERBS = new Set(('abandon accept achieve act add address admit adopt advance advise afford agree aim allow announce answer appear apply argue arise arrange arrive ask assist attempt attend attract avoid awake bear beat become begin behave believe belong bend blame boil borrow bother bounce bow brake breathe bring brush build burn bury buy calculate call calm carry catch cause cease celebrate challenge change charge chase check choose claim classify clean clear climb close collect combine come comfort command comment communicate compare compete complain complete compose concentrate concern conclude conduct confirm confuse connect consider consist construct consult consume contact contain continue contribute control convert cook cooperate copy correct count cover crack crash create cross cry cure cut dance dare deal decide declare decline decorate decrease defeat defend define deliver demand demonstrate deny depend describe design destroy detect develop devote die differ dig discover discuss dismiss divide do draw dream dress drift drill drink drive drop dry earn eat edit educate elect eliminate emerge employ enable encounter encourage end engage enhance enjoy ensure enter entertain escape establish estimate evaluate examine exceed exchange excite excuse exercise exist expand expect explain explode explore export expose express extend face fade fail fall fancy fare fascinate fear feed feel fetch fight fill film find finish fit fix float flow fold follow forbid force forget forgive form freeze frighten fulfil gather gaze generate get give glance glare grab grasp greet grin grip grow guarantee guard guess guide hang happen harm harvest hate have heal hear help hesitate hide hit hold honour hook hope hunt hurry hurt identify ignore illustrate imagine imitate imply import impose impress improve include increase indicate infect inform injure insist inspect inspire install instruct intend interact interpret interrupt introduce invent invest investigate invite involve join judge jump keep kick kill kiss knock know label labour lack land last laugh launch lay lead lean learn leave lend let lie lift like limit link listen live load lock look lose love lower maintain make manage manufacture mark marry match matter mean measure meet melt mention miss mix move multiply murder need neglect negotiate nod nominate note notice obey observe obtain occur offer omit open operate oppose organise overcome owe own pack paint pass pay perform permit persuade pick pile play please point polish poll possess pour praise pray predict prefer prepare present preserve pretend prevent print produce promise promote pronounce protect prove provide publish pull punish purchase push put qualify quarrel question quit race raise reach react read realise recall receive recognise recommend record recover recycle reduce refer reflect reform refuse regard regret regulate reinforce reject relate release rely remain remark remind remove rent repair repeat replace reply report represent request require rescue resemble reserve resist resolve respect respond rest restore restrict result resume retain retire return reveal review reward rid rise risk rob roll rub rule run rush sacrifice sail satisfy save say scan scare scold score scream search seek seem select sell send separate serve set settle sew shake share shave shine shoot shop shout show shut sign sing sink sit skip sleep slice slide slip smell smile smoke snap solve sort sound spare speak spell spend spill spin split spoil spread squeeze stand stare start state stay steal steer stem step stick stir stop store stretch strike struggle study submit succeed suffer suggest suit supply support suppose surround survey survive suspect sustain swear sweep swim swing switch tackle take talk tap taste teach tear tell tend test thank think throw tie tighten touch tour trace train transfer transform translate transport travel treat tremble trick trigger trim trust try turn twist understand undertake undo unfold unite unlock update upgrade urge use vanish vary visit vote wait wake walk wander want warn wash waste watch wave wear weave weigh welcome whisper whistle widen win wind wipe wish withdraw wonder work worry worship wrap write yell yield').split(' '));
+const COMMON_ADJS = new Set(('able afraid alive alone angry anxious ashamed awake awful awkward basic big bitter blank bold brave brief bright broad busy calm capable careful casual certain cheap clear clever close cold comfortable common complete conscious convenient cool correct crazy crucial cruel damp dark dead deaf deep dense direct dirty dry eager early easy efficient elder empty entire equal essential exact excellent excited expensive expert extra faint fair familiar famous fancy fast fat fierce final fine finite firm fit flat fluent fond foreign formal former free frequent fresh friendly full funny general gentle glad global good grateful great greedy happy hard harmful healthy heavy high holy honest huge humble hungry idle ill important inner intense keen kind large late lazy legal likely lonely loose loud lovely low loyal lucky mad magic main major mere mild minor modern modest moral mutual naked narrow native natural nearby neat necessary negative nervous new nice noble normal obvious odd old open ordinary pale particular patient peaceful peculiar perfect permanent plain pleasant polite poor popular positive possible practical precise pregnant present pretty previous primary prime private probable proper proud pure quick quiet rapid rare raw ready real reasonable recent regular relevant remote responsible rich rigid ripe rough rude sad safe same scared scarce scary secret secure selfish senior sensitive separate serious severe shallow sharp short shy sick silly similar simple single slim slow small smart smooth soft solid sore special specific stable steep strange strict strong stupid sudden suitable sunny super sure sweet tall technical terrible thick thin thirsty tidy tight tiny tired tough true typical ugly unable unfair unfit unhappy uniform unique unknown unpleasant unstable unusual unwilling useful usual vague valid various vast violent visible vital vivid warm weak wealthy weird welcome wet wide wild willing wise wonderful worthy wrong young').split(' '));
+function doubleFinalConsonant(w) {
+  return /[^aeiou][aeiou][^aeiouwxy]$/.test(w) && !/(ss|ll|ff|zz)$/.test(w);
+}
+function verbForms(w) {
+  if (IRREG_VERBS[w]) {
+    const [past, pp] = IRREG_VERBS[w];
+    const ing = w === 'die' ? 'dying' : w === 'lie' ? 'lying' : (w.endsWith('e') && !w.endsWith('ee') ? w.slice(0, -1) + 'ing' : (doubleFinalConsonant(w) ? w + w.slice(-1) + 'ing' : w + 'ing'));
+    const s3 = /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
+    return [['过去式', past], ['过去分词', pp], ['现在分词', ing], ['第三人称单数', s3]];
+  }
+  let past;
+  if (w.endsWith('e')) past = w + 'd';
+  else if (/[^aeiou]y$/.test(w)) past = w.slice(0, -1) + 'ied';
+  else if (doubleFinalConsonant(w)) past = w + w.slice(-1) + 'ed';
+  else past = w + 'ed';
+  let ing;
+  if (w.endsWith('ie')) ing = w.slice(0, -2) + 'ying';
+  else if (w.endsWith('e') && !w.endsWith('ee') && !w.endsWith('ye') && !w.endsWith('oe')) ing = w.slice(0, -1) + 'ing';
+  else if (doubleFinalConsonant(w)) ing = w + w.slice(-1) + 'ing';
+  else ing = w + 'ing';
+  const s3 = /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
+  return [['过去式/过去分词', past], ['现在分词', ing], ['第三人称单数', s3]];
+}
+function pluralForm(w) {
+  if (IRREG_PLURALS[w]) return IRREG_PLURALS[w];
+  if (/(s|x|z|ch|sh)$/.test(w)) return w + 'es';
+  if (/[^aeiou]y$/.test(w)) return w.slice(0, -1) + 'ies';
+  if (/(f|fe)$/.test(w) && ['leaf','life','knife','wife','wolf','half','shelf','self','loaf','thief'].includes(w)) return w.replace(/fe?$/, 'ves');
+  return w + 's';
+}
+function adjForms(w) {
+  let comp, sup;
+  if (/[^aeiou]y$/.test(w)) { comp = w.slice(0, -1) + 'ier'; sup = w.slice(0, -1) + 'iest'; }
+  else if (doubleFinalConsonant(w) && w.length <= 5) { comp = w + w.slice(-1) + 'er'; sup = w + w.slice(-1) + 'est'; }
+  else if (w.endsWith('e') && w.length <= 6) { comp = w + 'r'; sup = w + 'st'; }
+  else if (w.length <= 5) { comp = w + 'er'; sup = w + 'est'; }
+  else { comp = 'more ' + w; sup = 'most ' + w; }
+  const adv = /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ily' : (w.endsWith('le') && w.length > 3 ? w.slice(0, -1) + 'y' : (w.endsWith('ic') ? w + 'ally' : w + 'ly'));
+  return [['比较级', comp], ['最高级', sup], ['副词', adv]];
+}
+function generateWordForms(word) {
+  const w = String(word || '').trim().toLowerCase();
+  if (!w || w.includes(' ') || w.includes('-') || w.includes('‑')) return [];
+  if (IRREG_VERBS[w] || COMMON_VERBS.has(w)) return verbForms(w);
+  if (IRREG_PLURALS[w]) return [['复数', IRREG_PLURALS[w]]];
+  if (COMMON_ADJS.has(w)) return adjForms(w);
+  if (/(ous|ful|less|ive|able|ible|ical|ent|ant|ary|ory)$/.test(w)) return adjForms(w);
+  if (/(ate|ify|ise|ize|en)$/.test(w) && w.length > 4) return verbForms(w);
+  if (w.endsWith('ly')) return [];
+  return [['复数', pluralForm(w)]];
+}
+function levelBadgeHtml(level) {
+  if (level === 'zk') return '<span class="tag ok" style="font-size:11px;">中考核心</span>';
+  if (level === 'gk') return '<span class="tag warn" style="font-size:11px;">高考词汇</span>';
+  if (level === 'adv') return '<span class="tag" style="font-size:11px;background:#f1f5f9;color:#64748b;">拓展词汇</span>';
+  return '';
+}
+
+function openDictDetailModal(cacheKey) {
+  const entry = window.__dictResultCache[cacheKey];
+  if (!entry) return;
+
+  pushDictSearchHistory(entry.word);
+  const drop = document.getElementById('quickSearchDropdown');
+  if (drop) drop.classList.remove('show');
+
+  speakWord(entry.word);
+
+  const localWord = db.find(x => x.word.toLowerCase() === entry.word.toLowerCase());
+  const examTags = parseExamTags(entry.tag);
+  let exchangePairs = parseExchangePairs(entry.exchange);
+  let formsGenerated = false;
+  if (!exchangePairs.length) {
+    // 云端无词形变化数据时用规则生成兜底，展示时明确标注
+    exchangePairs = generateWordForms(entry.word).map(([label, value]) => ({ label, value }));
+    formsGenerated = exchangePairs.length > 0;
+  }
+  const meaningLines = String(entry.meaning || '').split(/[；;]+/).map(s => s.trim()).filter(Boolean);
+  const exText = (localWord && localWord.example) ? localWord.example : (entry.example || '');
+  const exTrans = (localWord && localWord.translation) ? localWord.translation : (entry.translation || '');
+
+  let statusHtml = '';
+  if (localWord) {
+    const ret = getEbbinghausRetention(localWord);
+    statusHtml = `
+      <div style="background:var(--mint-soft);border:1px solid #a7f3d0;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--mint-dark);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>📖 已收录在我的词书中（${localWord.studied ? `模型估算保持率约 ${ret}%` : '尚未开始背诵'}）</span>
+        <span style="display:flex;gap:6px;align-items:center;">${levelBadgeHtml(localWord.level)}<b>${localWord.isCustom ? '生词本词汇' : '核心词书'}</b></span>
+      </div>
+    `;
+  }
+
+  document.getElementById('dictDetailContent').innerHTML = `
+    <div class="dict-modal-header">
+      <div style="min-width:0;flex:1;">
+        <h2 class="dict-modal-word">${esc(entry.word)}</h2>
+        <div class="dict-phonetic-row">
+          ${entry.phonetic ? `<span class="muted" style="font-size:15px;">${esc(entry.phonetic)}</span>` : ''}
+          <button type="button" class="btn mini" onclick="speakWord('${esc(entry.word).replace(/'/g, "\\'")}')">🔊 朗读发音</button>
+        </div>
+      </div>
+      <button type="button" class="more-close-btn" onclick="closeDictDetailModal()">✕</button>
+    </div>
+
+    ${examTags.length ? `
+      <div class="dict-exam-tags">
+        ${examTags.map(t => `<span class="dict-exam-pill">${esc(t)}</span>`).join('')}
+      </div>
+    ` : ''}
+
+    ${statusHtml}
+
+    <div class="dict-meaning-box">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;">基本释义</div>
+      ${meaningLines.map(line => `<div class="dict-meaning-line">${esc(line)}</div>`).join('')}
+    </div>
+
+    ${exchangePairs.length ? `
+      <div class="dict-exchange-box">
+        <b>词形变化${formsGenerated ? '（规则生成，仅供参考）' : ''}</b>
+        <div class="dict-exchange-grid">
+          ${exchangePairs.map(p => `<span class="dict-ex-chip">${esc(p.label)}：<b>${esc(p.value)}</b></span>`).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${exText ? `
+      <div class="dict-meaning-box" style="background:#fff;">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;">
+          <span>双语例句</span>
+          <span style="color:var(--mint);cursor:pointer;" onclick="speakWord('${esc(exText).replace(/'/g, "\\'")}')">🔊 读例句</span>
+        </div>
+        <div style="font-size:14px;color:#1e293b;line-height:1.5;margin-bottom:4px;">${esc(exText)}</div>
+        <div class="muted" style="font-size:13px;">${esc(exTrans)}</div>
+      </div>
+    ` : ''}
+
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button type="button" class="btn" style="flex:1;" onclick="closeDictDetailModal()">关闭</button>
+      ${localWord
+        ? `<button type="button" class="btn" style="flex:2;background:var(--mint-soft);color:var(--mint-dark);border-color:#a7f3d0;" disabled>✅ 已在我的词书中</button>`
+        : `<button type="button" class="btn primary" style="flex:2;" id="modalAddWordBtn" onclick="addDictWordFromCache('${cacheKey}', this)">+ 加入我的生词本</button>`
+      }
+    </div>
+  `;
+
+  document.getElementById('dictDetailModal').classList.add('show');
+}
+
+function closeDictDetailModal() {
+  document.getElementById('dictDetailModal').classList.remove('show');
+}
+
+function addDictWordFromCache(cacheKey, btnEl) {
+  const entry = window.__dictResultCache[cacheKey];
+  if (!entry) return;
+  // 游客也可加入生词本（存本机），登录后可云端同步，不再强制登录
+
+  const exists = db.some(x => x.word.toLowerCase() === entry.word.toLowerCase());
+  if (exists) {
+    if (btnEl) { btnEl.textContent = '✅ 已在词库'; btnEl.disabled = true; }
+    return;
+  }
+
+  const nextId = db.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+  const newRecord = normalizeWordRecord({
+    id: nextId,
+    word: entry.word,
+    phonetic: entry.phonetic,
+    meaning: entry.meaning,
+    example: entry.example || '',
+    translation: entry.translation || '',
+    isCustom: true
+  }, db.length, true);
+
+  db.unshift(newRecord);
+  entry.inBook = true;
+  save(true);
+  renderStudyHome();
+  renderDataPage();
+  renderWords();
+
+  if (btnEl) {
+    btnEl.textContent = '✅ 已加入生词本';
+    btnEl.disabled = true;
+    btnEl.classList.remove('primary');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('quickSearchWrap');
+  const drop = document.getElementById('quickSearchDropdown');
+  if (wrap && drop && !wrap.contains(e.target)) {
+    drop.classList.remove('show');
+  }
+});
+
+/* ======================== UUID 生成与会话工具 ======================== */
+function isValidUuid(val) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(val || '').trim());
+}
+
+function stringToUuid(seed) {
+  const s = String(seed || 'default');
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57, h3 = 0x1b873593, h4 = 0x85ebca6b;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+    h3 = Math.imul(h3 ^ ch, 2246822507);
+    h4 = Math.imul(h4 ^ ch, 3266489909);
+  }
+  const hex = [h1, h2, h3, h4].map(n => (n >>> 0).toString(16).padStart(8, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+function getCurrentSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('wordflow_user_session') || 'null');
+    if (s && s.account_name) return s;
+  } catch (e) {}
+  return null;
+}
+
+function getAccountScopeKey(sessionOverride = null) {
+  const s = sessionOverride || getCurrentSession();
+  if (!s || !s.account_name) return 'guest';
+  return 'acc_' + encodeURIComponent(String(s.account_name).trim().toLowerCase());
+}
+
+function getScopedStorageKey(baseName, sessionOverride = null) {
+  return `wordflow_${getAccountScopeKey(sessionOverride)}_${baseName}`;
+}
+
+function formatEmail(inputStr, domain = 'yummyword.com') {
+  if (!inputStr) return "";
+  let clean = inputStr.trim().toLowerCase();
+  return clean.includes('@') ? clean : `${clean}@${domain}`;
+}
+
+function setSyncStatusText(text, type = '') {
+  const el = document.getElementById('cloudSyncBadge');
+  if (!el) return;
+  if (!getCurrentSession()) {
+    el.style.display = 'none';
+    return;
+  }
+  el.style.display = 'inline-block';
+  el.className = 'tag' + (type ? ' ' + type : '');
+  el.textContent = text;
+}
+
+function speakWord(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'en-US';
+    msg.rate = 0.92;
+    window.speechSynthesis.speak(msg);
+  }
+}
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (type === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1180, audioCtx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.14);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.14);
+    } else {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(210, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(105, audioCtx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.18);
+    }
+  } catch (e) {}
+}
+
+function today() {
+  let d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function todayIsoKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/* 艾宾浩斯记忆保持率与调度计算 */
+function getEbbinghausStage(wordObj) {
+  if (wordObj.isEasy) return 6;
+  return Math.min(6, Math.max(0, Number(wordObj.streak) || 0));
+}
+
+function getEbbinghausRetention(wordObj) {
+  if (!isStudied(wordObj)) return 0;
+  if (wordObj.isEasy) return 99;
+  const stage = getEbbinghausStage(wordObj);
+  const lastTs = Number(wordObj.lastReviewed) || Number(wordObj.learnedToday) || today();
+  const elapsedDays = Math.max(0, (Date.now() - lastTs) / DAY_MS);
+  const stabilityTable = [0.45, 1.5, 3.2, 6.5, 12, 24, 48];
+  const stability = stabilityTable[stage] || 1.0;
+  const retention = Math.round(100 * Math.exp(-elapsedDays / stability));
+  return Math.max(15, Math.min(100, retention));
+}
+
+function sortByEbbinghaus(list) {
+  const t = today();
+  return list.slice().sort((a, b) => {
+    const dueA = (Number(a.nextReview) || 0) <= t ? 0 : 1;
+    const dueB = (Number(b.nextReview) || 0) <= t ? 0 : 1;
+    if (dueA !== dueB) return dueA - dueB;
+    const retA = getEbbinghausRetention(a);
+    const retB = getEbbinghausRetention(b);
+    if (retA !== retB) return retA - retB;
+    if ((b.wrong || 0) !== (a.wrong || 0)) return (b.wrong || 0) - (a.wrong || 0);
+    return (Number(a.lastReviewed) || 0) - (Number(b.lastReviewed) || 0);
+  });
+}
+
+function buildAttachedReviewPool(justLearned15 = []) {
+  const learnedAll = db.filter(x => isStudied(x));
+  if (!learnedAll.length) return [];
+
+  if (learnedAll.length <= NEW_WORDS_PER_GROUP) {
+    const base = justLearned15.length ? justLearned15 : learnedAll;
+    return sortPoolByOrder(base, 'shuffle');
+  }
+
+  const justIds = new Set(justLearned15.map(w => String(w.id)));
+  const priorLearned = learnedAll.filter(w => !justIds.has(String(w.id)));
+  const orderedPrior = sortByEbbinghaus(priorLearned);
+
+  const reviewQueue = orderedPrior.slice(0, ATTACHED_REVIEW_COUNT);
+  if (reviewQueue.length < ATTACHED_REVIEW_COUNT && justLearned15.length) {
+    const orderedJust = sortByEbbinghaus(justLearned15);
+    for (let k = 0; k < orderedJust.length && reviewQueue.length < ATTACHED_REVIEW_COUNT; k++) {
+      reviewQueue.push(orderedJust[k]);
+    }
+  }
+  return reviewQueue;
+}
+
+function getDailyReviewCount(sessionOverride = null) {
+  const raw = JSON.parse(localStorage.getItem(getScopedStorageKey('daily_review_log', sessionOverride)) || 'null');
+  if (raw && raw.date === todayIsoKey()) return Number(raw.count) || 0;
+  return 0;
+}
+
+function incrementDailyReviewCount(delta = 1) {
+  const s = getCurrentSession();
+  const nextVal = getDailyReviewCount(s) + delta;
+  localStorage.setItem(getScopedStorageKey('daily_review_log', s), JSON.stringify({
+    date: todayIsoKey(),
+    count: nextVal
+  }));
+  return nextVal;
+}
+
+function normalizeWordRecord(item, idx = 0, forceFresh = false) {
+  if (forceFresh) {
+    return {
+      id: item.id ?? (idx + 1),
+      word: String(item.word || '').trim(),
+      meaning: String(item.meaning || '').trim(),
+      phonetic: String(item.phonetic || '').trim(),
+      example: String(item.example || '').trim(),
+      translation: String(item.translation || '').trim(),
+      level: String(item.level || '').trim(),
+      note: '',
+      studied: false,
+      isEasy: false,
+      right: 0,
+      wrong: 0,
+      lastWrongAt: 0,
+      streak: 0,
+      learnedToday: 0,
+      lastReviewed: 0,
+      nextReview: 0,
+      isCustom: Boolean(item.isCustom)
+    };
+  }
+  const right = Number(item.right) || 0;
+  const wrong = Number(item.wrong) || 0;
+  const lastWrongAt = Number(item.lastWrongAt) || 0;
+  const streak = Number(item.streak) || 0;
+  const learnedToday = Number(item.learnedToday) || 0;
+  const lastReviewed = Number(item.lastReviewed) || 0;
+  const isEasy = Boolean(item.isEasy);
+  const studied = (item.studied === true) || isEasy || (learnedToday > 0) || (lastReviewed > 0) || (right > 0) || (wrong > 0);
+  let nextReview = Number(item.nextReview) || 0;
+  if (studied && nextReview === 0) {
+    const intervalDays = EBBINGHAUS_INTERVALS[Math.min(6, streak)] || 1;
+    nextReview = (learnedToday || lastReviewed || today()) + intervalDays * DAY_MS;
+  }
+  return {
+    id: item.id ?? (idx + 1),
+    word: String(item.word || '').trim(),
+    meaning: String(item.meaning || '').trim(),
+    phonetic: String(item.phonetic || '').trim(),
+    example: String(item.example || '').trim(),
+    translation: String(item.translation || '').trim(),
+    level: String(item.level || '').trim(),
+    note: String(item.note || '').trim(),
+    studied,
+    isEasy,
+    right,
+    wrong,
+    lastWrongAt,
+    streak,
+    learnedToday,
+    lastReviewed,
+    nextReview,
+    isCustom: Boolean(item.isCustom)
+  };
+}
+
+function buildCompactCloudPayload(wordsSnapshot, streakSnapshot, dailyReviewSnapshot, authMeta = null) {
+  const activeWords = wordsSnapshot
+    .filter(x => x.studied || x.right > 0 || x.wrong > 0 || x.isCustom || x.note)
+    .map(x => ({
+      word: x.word, meaning: x.meaning, phonetic: x.phonetic,
+      example: x.example, translation: x.translation, note: x.note || '',
+      studied: Boolean(x.studied), isEasy: Boolean(x.isEasy),
+      right: Number(x.right) || 0, wrong: Number(x.wrong) || 0,
+      lastWrongAt: Number(x.lastWrongAt) || 0,
+      streak: Number(x.streak) || 0, learnedToday: Number(x.learnedToday) || 0,
+      lastReviewed: Number(x.lastReviewed) || 0, nextReview: Number(x.nextReview) || 0,
+      isCustom: Boolean(x.isCustom)
+    }));
+  const payload = {
+    v: 5,
+    streak: streakSnapshot,
+    dailyReview: dailyReviewSnapshot || { date: todayIsoKey(), count: getDailyReviewCount() },
+    words: activeWords
+  };
+  if (authMeta) payload.authMeta = authMeta;
+  return JSON.stringify(payload);
+}
+
+function parseCloudPayload(rawJsonStr) {
+  if (!rawJsonStr) return null;
+  try {
+    const parsed = typeof rawJsonStr === 'string' ? JSON.parse(rawJsonStr) : rawJsonStr;
+    if (Array.isArray(parsed)) {
+      return { words: parsed.map((x, idx) => normalizeWordRecord(x, idx, false)), streak: null, dailyReview: null, authMeta: null };
+    }
+    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.words)) {
+      return {
+        words: parsed.words.map((x, idx) => normalizeWordRecord(x, idx, false)),
+        streak: parsed.streak || null,
+        dailyReview: parsed.dailyReview || null,
+        authMeta: parsed.authMeta || null
+      };
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function pushCloudDataNow(sessionOverride = null, wordsSnapshot = null, streakSnapshot = null) {
+  if (!isCloudEnabled) return false;
+  const targetSession = sessionOverride || getCurrentSession();
+  if (!targetSession || !targetSession.account_name) return false;
+
+  const accountName = String(targetSession.account_name).trim().toLowerCase();
+  const safeUserId = isValidUuid(targetSession.user_id) ? targetSession.user_id : stringToUuid('acc_' + accountName);
+  const wordsToSync = wordsSnapshot || db;
+  const streakToSync = streakSnapshot || getStreakState(targetSession);
+  const dailyRev = { date: todayIsoKey(), count: getDailyReviewCount(targetSession) };
+  const localAccRegistry = JSON.parse(localStorage.getItem('wordflow_registered_accounts') || '{}');
+  const authMeta = localAccRegistry[accountName] || null;
+  const compactJson = buildCompactCloudPayload(wordsToSync, streakToSync, dailyRev, authMeta);
+  const nowIso = new Date().toISOString();
+
+  const currentActive = getCurrentSession();
+  if (currentActive && currentActive.account_name === accountName) {
+    setSyncStatusText('☁️ 正在同步...', 'warn');
+  }
+
+  try {
+    const { data: existingRows } = await spClient.from('student_progress').select('user_id').eq('account_name', accountName).limit(1);
+    if (Array.isArray(existingRows) && existingRows.length > 0) {
+      const dbUserId = existingRows[0].user_id || safeUserId;
+      const { error: updErr } = await spClient.from('student_progress').update({ words_json: compactJson, updated_at: nowIso }).eq('account_name', accountName);
+      if (!updErr) {
+        if (getCurrentSession()?.account_name === accountName) {
+          if (targetSession.user_id !== dbUserId) {
+            targetSession.user_id = dbUserId;
+            localStorage.setItem('wordflow_user_session', JSON.stringify(targetSession));
+          }
+          setSyncStatusText('☁️ 云端已同步', 'ok');
+        }
+        return true;
+      }
+    }
+
+    const { error } = await spClient.from('student_progress').upsert({
+      user_id: safeUserId, account_name: accountName, words_json: compactJson, updated_at: nowIso
+    }, { onConflict: 'user_id' });
+    if (!error) {
+      if (getCurrentSession()?.account_name === accountName) setSyncStatusText('☁️ 云端已同步', 'ok');
+      return true;
+    }
+
+    const { error: insErr } = await spClient.from('student_progress').insert({
+      user_id: safeUserId, account_name: accountName, words_json: compactJson, updated_at: nowIso
+    });
+    if (!insErr) {
+      if (getCurrentSession()?.account_name === accountName) setSyncStatusText('☁️ 云端已同步', 'ok');
+      return true;
+    }
+  } catch (e) {}
+  if (getCurrentSession()?.account_name === accountName) setSyncStatusText('⚠️ 本地已保存', 'warn');
+  return false;
+}
+
+function saveCloudDataDebounced() {
+  const targetSession = getCurrentSession();
+  if (!targetSession) return;
+  const wordsCopy = db.map(x => ({ ...x }));
+  const streakCopy = getStreakState(targetSession);
+  if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(() => {
+    pushCloudDataNow(targetSession, wordsCopy, streakCopy);
+  }, 350);
+}
+
+async function pullAndMergeAccountCloudProgress(sessionObj) {
+  if (!isCloudEnabled || !sessionObj || !sessionObj.account_name || isSyncingNow) return false;
+  isSyncingNow = true;
+  const accountName = String(sessionObj.account_name).trim().toLowerCase();
+  const userId = sessionObj.user_id || '';
+  setSyncStatusText('☁️ 正在拉取进度...', 'warn');
+
+  try {
+    let rows = [];
+    const resByName = await spClient.from('student_progress').select('user_id, words_json, updated_at').eq('account_name', accountName).order('updated_at', { ascending: false }).limit(1);
+    if (!resByName.error && Array.isArray(resByName.data) && resByName.data.length > 0) {
+      rows = resByName.data;
+    } else if (isValidUuid(userId)) {
+      const resById = await spClient.from('student_progress').select('user_id, words_json, updated_at').eq('user_id', userId).order('updated_at', { ascending: false }).limit(1);
+      if (!resById.error && Array.isArray(resById.data)) rows = resById.data;
+    }
+
+    const stillActive = getCurrentSession();
+    if (!stillActive || String(stillActive.account_name).trim().toLowerCase() !== accountName) {
+      isSyncingNow = false;
+      return false;
+    }
+
+    if (rows.length > 0 && rows[0].words_json) {
+      if (rows[0].user_id && stillActive.user_id !== rows[0].user_id) {
+        stillActive.user_id = rows[0].user_id;
+        localStorage.setItem('wordflow_user_session', JSON.stringify(stillActive));
+      }
+      const cloudBundle = parseCloudPayload(rows[0].words_json);
+      if (cloudBundle) {
+        if (cloudBundle.authMeta && cloudBundle.authMeta.pwdHash) {
+          const localAccRegistry = JSON.parse(localStorage.getItem('wordflow_registered_accounts') || '{}');
+          localAccRegistry[accountName] = cloudBundle.authMeta;
+          localStorage.setItem('wordflow_registered_accounts', JSON.stringify(localAccRegistry));
+        }
+
+        const localMap = new Map(db.map(x => [String(x.word || '').trim().toLowerCase(), x]));
+        let nextId = db.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+
+        cloudBundle.words.forEach(cw => {
+          const key = String(cw.word || '').trim().toLowerCase();
+          if (!key) return;
+          const lw = localMap.get(key);
+          if (!lw) {
+            const created = normalizeWordRecord({ ...cw, id: nextId++ }, db.length, false);
+            db.unshift(created);
+            localMap.set(key, created);
+          } else {
+            lw.studied = Boolean(lw.studied || cw.studied);
+            lw.isEasy = Boolean(lw.isEasy || cw.isEasy);
+            lw.right = Math.max(Number(lw.right) || 0, Number(cw.right) || 0);
+            lw.wrong = Math.max(Number(lw.wrong) || 0, Number(cw.wrong) || 0);
+            lw.lastWrongAt = Math.max(Number(lw.lastWrongAt) || 0, Number(cw.lastWrongAt) || 0);
+            lw.streak = Math.max(Number(lw.streak) || 0, Number(cw.streak) || 0);
+            lw.learnedToday = Math.max(Number(lw.learnedToday) || 0, Number(cw.learnedToday) || 0);
+            lw.lastReviewed = Math.max(Number(lw.lastReviewed) || 0, Number(cw.lastReviewed) || 0);
+            if (cw.note && !lw.note) lw.note = cw.note;
+            if (lw.studied) lw.nextReview = Math.max(Number(lw.nextReview) || 0, Number(cw.nextReview) || 0) || (today() + DAY_MS);
+          }
+        });
+
+        if (cloudBundle.streak) {
+          const localSt = getStreakState(sessionObj);
+          const mergedDays = Array.from(new Set([...(localSt.checkedDates || []), ...(cloudBundle.streak.checkedDates || [])]));
+          const mergedSt = {
+            totalDays: Math.max(localSt.totalDays, Number(cloudBundle.streak.totalDays) || 0, mergedDays.length),
+            streakDays: Math.max(localSt.streakDays, Number(cloudBundle.streak.streakDays) || 0),
+            lastCheckinDay: Math.max(localSt.lastCheckinDay, Number(cloudBundle.streak.lastCheckinDay) || 0),
+            checkedDates: mergedDays
+          };
+          localStorage.setItem(getScopedStorageKey('streak', sessionObj), JSON.stringify(mergedSt));
+        }
+
+        if (cloudBundle.dailyReview && cloudBundle.dailyReview.date === todayIsoKey()) {
+          const mergedRevCnt = Math.max(getDailyReviewCount(sessionObj), Number(cloudBundle.dailyReview.count) || 0);
+          localStorage.setItem(getScopedStorageKey('daily_review_log', sessionObj), JSON.stringify({
+            date: todayIsoKey(),
+            count: mergedRevCnt
+          }));
+        }
+
+        localStorage.setItem(getScopedStorageKey('db', sessionObj), JSON.stringify(db));
+        refreshAllViewsForCurrentAccount();
+        setSyncStatusText('☁️ 云端已同步', 'ok');
+        isSyncingNow = false;
+        return true;
+      }
+    } else {
+      await pushCloudDataNow(stillActive);
+    }
+  } catch (e) { setSyncStatusText('⚠️ 本地已保存', 'warn'); }
+  isSyncingNow = false;
+  return false;
+}
+
+async function manualSyncCloud() {
+  const s = getCurrentSession();
+  if (!s) { openLoginModal(); return; }
+  await pullAndMergeAccountCloudProgress(s);
+  await pushCloudDataNow(s);
+  alert("✅ 已完成云端双向同步！");
+}
+
+function loadLocalSeed() {
+  return [
+    normalizeWordRecord({ id: 1, word: 'look forward to', meaning: '期待；盼望', phonetic: '/lʊk ˈfɔːrwərd tuː/', example: 'I look forward to hearing from you.', translation: '我期待收到你的回复。' }, 0, true)
+  ];
+}
+
+function parseCsvText(csvText) {
+  const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length <= 1) return [];
+  function splitCsvLine(line) {
+    const result = []; let current = ''; let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+      else current += ch;
+    }
+    result.push(current.trim());
+    return result;
+  }
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = splitCsvLine(lines[i]);
+    if (cols.length >= 2 && cols[0]) {
+      rows.push(normalizeWordRecord({
+        id: i, word: cols[0] || '', meaning: cols[1] || '',
+        phonetic: cols[2] || '', example: cols[3] || '', translation: cols[4] || '',
+        level: cols[5] || ''
+      }, i - 1, true));
+    }
+  }
+  return rows;
+}
+
+function mergeCatalogIntoCurrentDb(catalogList) {
+  if (!Array.isArray(catalogList) || catalogList.length === 0) return;
+  if (!Array.isArray(db) || db.length === 0) {
+    db = catalogList.map((w, idx) => normalizeWordRecord(w, idx, true));
+    return;
+  }
+  const byWord = new Map(db.map(x => [String(x.word || '').trim().toLowerCase(), x]));
+  let nextId = db.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+  catalogList.forEach(item => {
+    const key = String(item.word || '').trim().toLowerCase();
+    if (!key) return;
+    const existing = byWord.get(key);
+    if (!existing) {
+      const rec = normalizeWordRecord({ ...item, id: nextId++ }, db.length, true);
+      byWord.set(key, rec);
+      db.push(rec);
+    } else if (!existing.isCustom) {
+      // 词书条目以最新 CSV 为准刷新释义/音标/例句/分级，学习进度字段保持不变，
+      // 这样词表订正能同步到老用户；用户自加的生词本词条不被覆盖。
+      existing.meaning = String(item.meaning || existing.meaning || '').trim();
+      existing.phonetic = String(item.phonetic || existing.phonetic || '').trim();
+      existing.example = String(item.example || existing.example || '').trim();
+      existing.translation = String(item.translation || existing.translation || '').trim();
+      existing.level = String(item.level || existing.level || '').trim();
+    }
+  });
+}
+
+async function initVocabularyFromCsv() {
+  try {
+    if (!vocabCatalogCache) {
+      const resp = await fetch('./words.csv?v=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const parsed = parseCsvText(await resp.text());
+      if (parsed.length > 0) vocabCatalogCache = parsed;
+    }
+    if (vocabCatalogCache && vocabCatalogCache.length > 0) {
+      mergeCatalogIntoCurrentDb(vocabCatalogCache);
+      // 游客与登录用户都把词库落到本地（游客用 guest 作用域），刷新页面不丢进度
+      try { localStorage.setItem(getScopedStorageKey('db'), JSON.stringify(db)); } catch (e) {}
+    }
+  } catch (e) {}
+  vocabReady = true;
+  renderStudyHome(); renderDataPage(); renderWords();
+  const s = getCurrentSession();
+  if (s) pullAndMergeAccountCloudProgress(s);
+}
+
+function updateHeaderUserDisplay() {
+  const savedSession = getCurrentSession();
+  const drawerAccIcon = document.getElementById('drawerAccountIcon');
+  const drawerAccLabel = document.getElementById('drawerAccountLabel');
+
+  if (savedSession && savedSession.account_name) {
+    if (drawerAccIcon) drawerAccIcon.textContent = '✅';
+    if (drawerAccLabel) drawerAccLabel.textContent = savedSession.account_name;
+    setSyncStatusText('☁️ 云端已连接', 'ok');
+  } else {
+    if (drawerAccIcon) drawerAccIcon.textContent = '👤';
+    if (drawerAccLabel) drawerAccLabel.textContent = '账号中心';
+    setSyncStatusText('');
+  }
+}
+
+function loadScopedDataIntoMemory() {
+  studyOrderMode = localStorage.getItem(getScopedStorageKey('study_order')) || 'shuffle';
+  const rawDb = JSON.parse(localStorage.getItem(getScopedStorageKey('db')) || 'null');
+  if (Array.isArray(rawDb) && rawDb.length > 0) {
+    db = rawDb.map((x, idx) => normalizeWordRecord(x, idx, false));
+  } else if (Array.isArray(vocabCatalogCache) && vocabCatalogCache.length > 0) {
+    db = vocabCatalogCache.map((x, idx) => normalizeWordRecord(x, idx, true));
+  } else {
+    db = loadLocalSeed();
+  }
+  if (Array.isArray(vocabCatalogCache) && vocabCatalogCache.length > 0) {
+    mergeCatalogIntoCurrentDb(vocabCatalogCache);
+  }
+  lastLearnedBatch = [];
+}
+
+function refreshAllViewsForCurrentAccount() {
+  updateHeaderUserDisplay();
+  updateDrawerBadges();
+  renderStudyHome();
+  renderDataPage();
+  renderWrong();
+  renderWords();
+}
+
+function save(immediateCloud = false) {
+  const s = getCurrentSession();
+  // 游客进度也存本机（guest 作用域）；只有登录用户才同步云端
+  try { localStorage.setItem(getScopedStorageKey('db', s), JSON.stringify(db)); } catch (e) {}
+  updateDrawerBadges();
+  if (!s || !s.account_name) return;
+  if (immediateCloud) pushCloudDataNow(s);
+  else saveCloudDataDebounced();
+}
+
+function isStudied(x) { return x.studied === true; }
+function isMasteredWord(x) { return Boolean(x.isEasy) || (Number(x.streak) >= 5); }
+
+function dueWords() {
+  const t = today();
+  const learned = db.filter(x => isStudied(x));
+  const due = learned.filter(x => (Number(x.wrong) > 0) || (Number(x.nextReview) <= t));
+  return sortByEbbinghaus(due.length > 0 ? due : learned);
+}
+
+function getStreakState(sessionOverride = null) {
+  const raw = JSON.parse(localStorage.getItem(getScopedStorageKey('streak', sessionOverride)) || 'null');
+  if (!raw || typeof raw !== 'object') return { totalDays: 0, streakDays: 0, lastCheckinDay: 0, checkedDates: [] };
+  return {
+    totalDays: Number(raw.totalDays) || 0,
+    streakDays: Number(raw.streakDays) || 0,
+    lastCheckinDay: Number(raw.lastCheckinDay) || 0,
+    checkedDates: Array.isArray(raw.checkedDates) ? raw.checkedDates : []
+  };
+}
+
+function recordDailyCheckin() {
+  const s = getCurrentSession();
+  // 游客打卡存本机 guest 作用域，登录后云端同步
+  const t = today();
+  const iso = todayIsoKey();
+  const st = getStreakState(s);
+  const isFirstToday = st.lastCheckinDay !== t;
+  if (!st.checkedDates.includes(iso)) st.checkedDates.push(iso);
+
+  if (isFirstToday) {
+    st.streakDays = (st.lastCheckinDay === t - DAY_MS) ? ((st.streakDays || 0) + 1) : 1;
+    st.totalDays = Math.max((st.totalDays || 0) + 1, st.checkedDates.length);
+    st.lastCheckinDay = t;
+  } else {
+    st.streakDays = Math.max(1, st.streakDays);
+    st.totalDays = Math.max(1, st.totalDays, st.checkedDates.length);
+  }
+  localStorage.setItem(getScopedStorageKey('streak', s), JSON.stringify(st));
+  renderStudyHome();
+  renderDataPage();
+  return { ...st, isFirstToday };
+}
+
+function showStreakCelebration(newLearnedCnt, reviewDoneCnt) {
+  const s = getCurrentSession();
+  const info = recordDailyCheckin();
+  if (s) pushCloudDataNow(s);
+  document.getElementById('streakConsecutiveDays').textContent = info.streakDays;
+  document.getElementById('streakSummaryText').textContent = newLearnedCnt > 0
+    ? `累计打卡 ${info.totalDays} 天 · 已完成 ${newLearnedCnt} 个新词 + ${reviewDoneCnt} 个附加复习`
+    : `累计打卡 ${info.totalDays} 天 · 本轮 ${reviewDoneCnt} 个词汇复习已完成`;
+  const dow = new Date().getDay();
+  const monIndex = dow === 0 ? 7 : dow;
+  const pct = Math.min(100, Math.max(16, Math.round((monIndex / 7) * 100)));
+  document.getElementById('weekProgressFill').style.width = pct + '%';
+  document.getElementById('streakModal').classList.add('show');
+}
+function closeStreakModal() { document.getElementById('streakModal').classList.remove('show'); }
+
+function switchDataTab(panelId, btn) {
+  document.querySelectorAll('.data-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const target = document.getElementById(panelId);
+  if (target) target.classList.add('active');
+}
+
+function toggleLearnedWordsDrawer() {
+  isLearnedDrawerOpen = !isLearnedDrawerOpen;
+  renderLearnedWordsDrawer();
+}
+
+function renderLearnedWordsDrawer() {
+  const studiedAll = sortByEbbinghaus(db.filter(x => isStudied(x)));
+  const lblEl = document.getElementById('expandLearnedLabel');
+  const arrowEl = document.getElementById('expandLearnedArrow');
+  const drawerEl = document.getElementById('learnedWordsDrawer');
+  if (!lblEl || !arrowEl || !drawerEl) return;
+
+  lblEl.textContent = isLearnedDrawerOpen
+    ? `📚 收起全部已学单词 (${studiedAll.length} 词)`
+    : `📚 展开查看全部已学单词 (${studiedAll.length} 词)`;
+  arrowEl.textContent = isLearnedDrawerOpen ? '▴' : '▾';
+  drawerEl.classList.toggle('open', isLearnedDrawerOpen);
+
+  if (!studiedAll.length) {
+    drawerEl.innerHTML = `<div class="muted" style="text-align:center;padding:14px 0;font-size:13px;">暂未学习任何单词，开始背单词后将在此处展示全部已学词汇。</div>`;
+    return;
+  }
+
+  const t = today();
+  drawerEl.innerHTML = studiedAll.map(w => {
+    const ret = getEbbinghausRetention(w);
+    const stage = getEbbinghausStage(w);
+    const isDueNow = (Number(w.nextReview) || 0) <= t;
+    return `
+      <div class="learned-drawer-item">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b style="color:#0f172a;font-size:14px;">${esc(w.word)}</b>
+            <span class="muted" style="font-size:12px;">${esc(w.phonetic || '')}</span>
+            <button type="button" class="btn mini" style="padding:2px 7px;" onclick="speakWord('${esc(w.word).replace(/'/g, "\\'")}')">🔊</button>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.meaning)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <span class="tag ${isDueNow ? 'warn' : 'ok'}" style="font-size:11px;">阶段${stage} · 保持率${ret}%</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getStarBreakdown(studiedList) {
+  let easyCnt = 0, s12 = 0, s34 = 0, s5 = 0;
+  let s1 = 0, s2 = 0, s3 = 0, s4 = 0, starSum = 0;
+  studiedList.forEach(x => {
+    if (x.isEasy) { easyCnt++; starSum += 5; return; }
+    const lvl = Math.min(5, Math.max(1, (Number(x.streak) || 1) + (Number(x.right) > 0 ? 1 : 0)));
+    starSum += lvl;
+    if (lvl <= 2) s12++;
+    else if (lvl <= 4) s34++;
+    else s5++;
+
+    if (lvl === 1) s1++;
+    else if (lvl === 2) s2++;
+    else if (lvl === 3) s3++;
+    else if (lvl === 4) s4++;
+  });
+  return { easyCnt, s12, s34, s5, s1, s2, s3, s4, starSum };
+}
+
+function renderDataPage() {
+  if (!vocabReady) {
+    // 词库未加载完成前只显示加载状态，避免先出现 0/1 等假数字再跳变
+    ['studiedOverTotal', 'remainingWords', 'avgStarScore', 'totalStudiedBig', 'testRightTotal', 'testAccuracyBig', 'todayNewCount', 'todayReviewQuotaRatio', 'todayNewRate'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '…';
+    });
+    const chart = document.getElementById('memoryCurveChart');
+    if (chart) chart.innerHTML = `<div class="muted" style="padding:36px 20px;text-align:center;font-size:13px;">词库加载中…</div>`;
+    return;
+  }
+  const t = today();
+  const now = new Date();
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  document.getElementById('quoteDayNum').textContent = now.getDate();
+  document.getElementById('quoteMonthYear').textContent = `${months[now.getMonth()]} ${now.getFullYear()}`;
+  const q = DAILY_QUOTES[now.getDate() % DAILY_QUOTES.length];
+  document.getElementById('quoteEn').textContent = q.en;
+  document.getElementById('quoteZh').textContent = q.zh;
+
+  const st = getStreakState();
+  const totalCount = db.length;
+  const studiedList = db.filter(x => isStudied(x));
+  const studiedCount = studiedList.length;
+  const remainingCount = Math.max(0, totalCount - studiedCount);
+  const dueList = dueWords();
+  const todayRevDone = getDailyReviewCount();
+  const targetRevUnit = studiedCount <= NEW_WORDS_PER_GROUP ? Math.max(NEW_WORDS_PER_GROUP, studiedCount) : ATTACHED_REVIEW_COUNT;
+  const revPct = targetRevUnit > 0 ? Math.min(100, Math.round((todayRevDone / targetRevUnit) * 100)) : 0;
+
+  document.getElementById('reviewQualityTag').textContent = `今日已复习 ${todayRevDone} 词`;
+  document.getElementById('reviewRingSvg').innerHTML = buildDonutSvg([
+    { val: Math.max(1, todayRevDone), color: '#fbbf24' },
+    { val: Math.max(0, targetRevUnit - todayRevDone), color: '#e2e8f0' }
+  ], `${revPct}%`, '本轮复习达成');
+
+  document.getElementById('reviewLegendList').innerHTML = `
+    <div style="font-size:13px;color:var(--text-sub);margin-bottom:4px;">今日累计复习 <b style="color:var(--mint-dark);font-size:16px;">${todayRevDone}</b> 词</div>
+    <div class="legend-item"><span><i class="dot" style="background:#fbbf24"></i>每组新词后附加复习</span><b>${studiedCount <= NEW_WORDS_PER_GROUP ? '15 词(新生重复)' : '30 词'}</b></div>
+    <div class="legend-item"><span><i class="dot" style="background:#34d399"></i>艾宾浩斯待复习池</span><b>${dueList.length} 词</b></div>
+    <div class="legend-item"><span><i class="dot" style="background:#fb7185"></i>错题本待巩固</span><b>${db.filter(x => x.wrong > 0).length} 词</b></div>
+  `;
+
+  const todayNewList = db.filter(x => isStudied(x) && x.learnedToday === t);
+  const todayFirstKnownCount = todayNewList.filter(x => x.wrong === 0).length;
+  const todayNewRatePct = todayNewList.length > 0 ? Math.round((todayFirstKnownCount / todayNewList.length) * 100) : 0;
+
+  document.getElementById('todayGoalTag').textContent = `先背 ${NEW_WORDS_PER_GROUP} 新词 · 再复习 ${studiedCount <= NEW_WORDS_PER_GROUP ? NEW_WORDS_PER_GROUP : ATTACHED_REVIEW_COUNT} 词`;
+  document.getElementById('todayNewCount').textContent = todayNewList.length;
+  document.getElementById('todayReviewQuotaRatio').textContent = `${todayRevDone}`;
+  document.getElementById('todayNewRate').textContent = todayNewRatePct + '%';
+
+  const weakRecent = studiedList.filter(x => x.wrong > 0).sort((a, b) => b.wrong - a.wrong).slice(0, 3);
+  document.getElementById('todayWeakMini').innerHTML = weakRecent.length
+    ? `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">艾宾浩斯优先巩固词汇：</div>` +
+      weakRecent.map(w => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;"><b>${esc(w.word)}</b><span class="muted" style="max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.meaning)}</span></div>`).join('')
+    : `<div class="muted" style="font-size:12px;text-align:center;padding:6px 0;">每组先背 15 个新词，随后自动附加 30 个复习词汇（新生重复巩固刚学的 15 词）</div>`;
+
+  renderLearnedWordsDrawer();
+
+  document.getElementById('studiedOverTotal').textContent = `${studiedCount} / ${totalCount}`;
+  document.getElementById('remainingWords').textContent = remainingCount;
+  document.getElementById('bookStageText').textContent = remainingCount === 0 && totalCount > 0 ? '已全部学完，进入总复习阶段' : `已完成 ${totalCount ? Math.round(studiedCount / totalCount * 100) : 0}%，继续每日打卡`;
+
+  const sb = getStarBreakdown(studiedList);
+  document.getElementById('avgStarScore').textContent = studiedCount > 0 ? (sb.starSum / studiedCount).toFixed(2) : '0.00';
+
+  const starSlices = [
+    { label: '简单词', count: sb.easyCnt, stars: '', color: '#fde047' },
+    { label: '已学1星', count: sb.s1, stars: '★☆☆☆☆', color: '#a7f3d0' },
+    { label: '已学2星', count: sb.s2, stars: '★★☆☆☆', color: '#6ee7b7' },
+    { label: '已学3星', count: sb.s3, stars: '★★★☆☆', color: '#34d399' },
+    { label: '已学4星', count: sb.s4, stars: '★★★★☆', color: '#10b981' },
+    { label: '已学5星', count: sb.s5, stars: '★★★★★', color: '#059669' },
+    { label: '未学习', count: remainingCount, stars: '', color: '#e2e8f0' }
+  ];
+  document.getElementById('masteryDonutSvg').innerHTML = buildDonutSvg(
+    starSlices.map(s => ({ val: s.count, color: s.color })),
+    `${studiedCount}`,
+    `已学 / ${totalCount}`
+  );
+  document.getElementById('masteryStarLegend').innerHTML = starSlices.map(s => `
+    <div class="legend-item">
+      <span><i class="dot" style="background:${s.color}"></i>${s.label} <b>${s.count}</b></span>
+      <span style="color:var(--amber);font-size:11px;">${s.stars}</span>
+    </div>
+  `).join('');
+
+  renderMemoryCurveSvg(studiedCount);
+
+  const r = db.reduce((a, x) => a + x.right, 0), w = db.reduce((a, x) => a + x.wrong, 0);
+  document.getElementById('totalStudiedBig').textContent = studiedCount;
+  document.getElementById('recordDateStamp').textContent = `数据截至 ${todayIsoKey()}`;
+  document.getElementById('testRightTotal').textContent = r;
+  document.getElementById('testAccuracyBig').textContent = (r + w ? Math.round(r / (r + w) * 100) : 0) + '%';
+  renderCheckinCalendar(st);
+}
+
+function buildDonutSvg(slices, mainText, subText) {
+  const total = slices.reduce((s, x) => s + (x.val || 0), 0);
+  const r = 46, cx = 62, cy = 62, stroke = 14;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = total > 0
+    ? slices.filter(s => s.val > 0).map(s => {
+        const len = (s.val / total) * C;
+        const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${stroke}" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += len;
+        return el;
+      }).join('')
+    : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="${stroke}" />`;
+
+  return `
+    <svg viewBox="0 0 124 124" width="100%" height="100%">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="${stroke}" />
+      ${arcs}
+    </svg>
+    <div class="ring-center"><b>${mainText}</b><span>${subText}</span></div>
+  `;
+}
+
+function renderMemoryCurveSvg(studiedCount) {
+  const el = document.getElementById('memoryCurveChart');
+  if (!el) return;
+  if (!studiedCount) {
+    // 无学习记录时只显示空状态，不绘制任何虚构百分比曲线
+    el.innerHTML = `<div class="muted" style="padding:36px 20px;text-align:center;font-size:13px;line-height:1.7;">暂无学习记录<br>背完第一组单词后，这里会按艾宾浩斯遗忘规律生成你的记忆曲线示意。</div>`;
+    return;
+  }
+  const ebb = [100, 34, 28, 27, 26, 25, 25, 24, 24, 23];
+  // 绿线：用与复习调度相同的指数衰减模型，按每个已学词的阶段与距上次复习天数推算未来 9 天的平均保持率（模型推算，非实测）
+  const studiedList = db.filter(x => isStudied(x));
+  const stabilityTable = [0.45, 1.5, 3.2, 6.5, 12, 24, 48];
+  const user = [];
+  for (let d = 0; d <= 9; d++) {
+    let sum = 0;
+    studiedList.forEach(x => {
+      if (x.isEasy) { sum += 99; return; }
+      const stage = getEbbinghausStage(x);
+      const lastTs = Number(x.lastReviewed) || Number(x.learnedToday) || today();
+      const elapsedDays = Math.max(0, (Date.now() - lastTs) / DAY_MS) + d;
+      const stability = stabilityTable[stage] || 1.0;
+      sum += Math.max(15, Math.min(100, 100 * Math.exp(-elapsedDays / stability)));
+    });
+    user.push(Math.round(sum / Math.max(1, studiedList.length)));
+  }
+  const W = 560, H = 220, padL = 42, padR = 18, padT = 18, padB = 30;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const toX = idx => padL + (idx / 9) * plotW;
+  const toY = val => padT + ((100 - val) / 100) * plotH;
+
+  const ebbPts = ebb.map((v, i) => `${toX(i)},${toY(v)}`).join(' ');
+  const userPts = user.map((v, i) => `${toX(i)},${toY(v)}`).join(' ');
+  const xLabels = ['今', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+  el.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:440px;height:auto;">
+      ${[0, 20, 40, 60, 80, 100].map(v => `
+        <line x1="${padL}" y1="${toY(v)}" x2="${W - padR}" y2="${toY(v)}" stroke="#f1f5f9" stroke-width="1"/>
+        <text x="${padL - 8}" y="${toY(v) + 4}" font-size="10" fill="#94a3b8" text-anchor="end">${v}%</text>
+      `).join('')}
+      ${xLabels.map((lbl, i) => `
+        <text x="${toX(i)}" y="${H - 8}" font-size="11" fill="#64748b" text-anchor="middle">${lbl}</text>
+      `).join('')}
+      <polyline fill="none" stroke="#fdba74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${ebbPts}"/>
+      ${ebb.map((v, i) => `<circle cx="${toX(i)}" cy="${toY(v)}" r="4" fill="#fb923c"/>`).join('')}
+      <polyline fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${userPts}"/>
+      ${user.map((v, i) => `<circle cx="${toX(i)}" cy="${toY(v)}" r="4.5" fill="#10b981"/>`).join('')}
+    </svg>
+  `;
+}
+
+function changeCalMonth(delta) {
+  calViewMonth += delta;
+  if (calViewMonth < 0) {
+    calViewMonth = 11;
+    calViewYear--;
+  } else if (calViewMonth > 11) {
+    calViewMonth = 0;
+    calViewYear++;
+  }
+  renderCheckinCalendar(getStreakState());
+}
+
+function resetCalToCurrentMonth() {
+  const now = new Date();
+  calViewYear = now.getFullYear();
+  calViewMonth = now.getMonth();
+  renderCheckinCalendar(getStreakState());
+}
+
+function renderCheckinCalendar(st) {
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  const isCurrentMonth = (calViewYear === curYear && calViewMonth === curMonth);
+
+  document.getElementById('calMonthTitle').textContent = `${calViewYear}年${calViewMonth + 1}月`;
+
+  const nextBtn = document.getElementById('nextMonthBtn');
+  const resetBtn = document.getElementById('resetThisMonthBtn');
+  if (nextBtn) nextBtn.disabled = isCurrentMonth;
+  if (resetBtn) resetBtn.style.display = isCurrentMonth ? 'none' : 'inline-block';
+
+  const firstDow = new Date(calViewYear, calViewMonth, 1).getDay();
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const checkedSet = new Set(st.checkedDates || []);
+  const todayStr = todayIsoKey();
+  const monthPrefix = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-`;
+
+  let monthCheckedCount = 0;
+  const heads = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += `<div></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${monthPrefix}${String(d).padStart(2, '0')}`;
+    const isChecked = checkedSet.has(iso);
+    if (isChecked) monthCheckedCount++;
+    const isToday = iso === todayStr;
+    cells += `<div class="cal-day ${isChecked ? 'checked' : ''} ${isToday && !isChecked ? 'today-ring' : ''}">${d}</div>`;
+  }
+
+  document.getElementById('calStreakSummary').textContent = `当月 ${monthCheckedCount} 天 · 累计 ${st.totalDays} 天 · 连续 ${st.streakDays} 天`;
+  document.getElementById('checkinCalendarGrid').innerHTML = heads + cells;
+}
+
+function sortPoolByOrder(list, mode) {
+  const arr = list.slice();
+  if (mode === 'alpha') {
+    return arr.sort((a, b) => String(a.word || '').localeCompare(String(b.word || ''), 'en', { sensitivity: 'base' }));
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* 极简背单词首页（主次分明，无右上角重复登录按钮） */
+function renderStudyHome() {
+  const topHeader = document.getElementById('appTopHeader');
+  if (topHeader) topHeader.style.display = 'flex';
+
+  if (!vocabReady) {
+    document.getElementById('studyArea').innerHTML = `<div class="card empty" style="max-width:560px;margin:40px auto;"><h3>词库加载中…</h3><p class="muted">正在载入核心词书，请稍候。</p></div>`;
+    return;
+  }
+
+  const s = getCurrentSession();
+  const st = getStreakState();
+  const totalCount = db.length;
+  const fresh = db.filter(x => !isStudied(x));
+  const studiedList = db.filter(x => isStudied(x));
+  const studiedCount = studiedList.length;
+  const wrongCnt = db.filter(x => Number(x.wrong) > 0).length;
+  const todayNewDone = db.filter(x => isStudied(x) && x.learnedToday === today()).length;
+  const todayRevDone = getDailyReviewCount();
+
+  const sb = getStarBreakdown(studiedList);
+  const den = Math.max(1, totalCount);
+  const pct12 = (sb.s12 / den) * 100;
+  const pct34 = (sb.s34 / den) * 100;
+  const pct5 = (sb.s5 / den) * 100;
+  const pctEasy = (sb.easyCnt / den) * 100;
+
+  const nextNewCnt = Math.min(NEW_WORDS_PER_GROUP, fresh.filter(x => x.isCustom || x.level !== 'adv').length);
+  const nextRevCnt = studiedCount <= NEW_WORDS_PER_GROUP ? NEW_WORDS_PER_GROUP : ATTACHED_REVIEW_COUNT;
+
+  document.getElementById('studyArea').innerHTML = `
+    <div class="study-landing">
+      ${!s ? `
+        <div class="guest-notice">
+          <span>💡 游客模式：可直接背单词，进度保存在本机浏览器；登录后可云端同步、跨设备继续</span>
+          <button class="btn primary mini" onclick="openLoginModal()">登录 / 注册</button>
+        </div>
+      ` : ''}
+
+      <div class="checkin-hero">
+        <div class="lbl">已打卡天数</div>
+        <div class="big-num">${st.totalDays}</div>
+        <button type="button" class="streak-pill-trigger" onclick="openDataPage('tab-records')">
+          <span>🔥</span>
+          <span>连续打卡 ${st.streakDays} 天 &rsaquo;</span>
+        </button>
+      </div>
+
+      <div class="book-summary-card">
+        <div class="book-card-top">
+          <h2>yummyword 核心词汇</h2>
+          <button class="btn mini" style="background:var(--mint-soft);color:var(--mint-dark);border-color:transparent;" onclick="showPage('words')">查看词表</button>
+        </div>
+
+        <div class="book-sub-row">
+          <span>已学进度</span>
+          <b>${studiedCount} / ${totalCount} 词</b>
+        </div>
+
+        <div class="seg-bar">
+          <i style="width:${pct12}%;background:#f59e0b;"></i>
+          <i style="width:${pct34}%;background:#6ee7b7;"></i>
+          <i style="width:${pct5}%;background:#10b981;"></i>
+          <i style="width:${pctEasy}%;background:#065f46;"></i>
+        </div>
+
+        <div class="star-mini-grid">
+          <div class="star-mini-item"><i class="dot" style="background:#f59e0b"></i><span>1·2星：<b>${sb.s12}</b></span></div>
+          <div class="star-mini-item"><i class="dot" style="background:#6ee7b7"></i><span>3·4星：<b>${sb.s34}</b></span></div>
+          <div class="star-mini-item"><i class="dot" style="background:#10b981"></i><span>5星：<b>${sb.s5}</b></span></div>
+          <div class="star-mini-item"><i class="dot" style="background:#065f46"></i><span>简单词：<b>${sb.easyCnt}</b></span></div>
+        </div>
+      </div>
+
+      <div class="quick-apps-row">
+        <button class="quick-app-btn" onclick="startTest()">
+          <div class="quick-app-box" style="background:#fef3c7;color:#d97706;">📝</div>
+          <span>单词测试</span>
+        </button>
+        <button class="quick-app-btn" onclick="showPage('wrong')">
+          <div class="quick-app-box" style="background:#ffe4e6;color:#e11d48;">❌<i class="icon-badge" id="homeWrongBadge" style="${wrongCnt > 0 ? '' : 'display:none;'}">${wrongCnt > 99 ? '99+' : wrongCnt}</i></div>
+          <span>错题本</span>
+        </button>
+        <button class="quick-app-btn" onclick="startStudySession('due')">
+          <div class="quick-app-box" style="background:#ede9fe;color:#7c3aed;">🔄</div>
+          <span>专项复习</span>
+        </button>
+        <button class="quick-app-btn" onclick="openDataPage('tab-today')">
+          <div class="quick-app-box" style="background:#dcfce7;color:#059669;">📊</div>
+          <span>学习数据</span>
+        </button>
+      </div>
+
+      <button class="primary-study-cta" onclick="startStudySession('new')">
+        <span>📖 开始背单词</span>
+        <span style="font-size:13px;font-weight:600;opacity:.92;">(${nextNewCnt}新词 + ${nextRevCnt}复习) &rarr;</span>
+      </button>
+
+      <div class="cta-sub-hint">
+        <span>今日已学 ${todayNewDone} 新词 · 已复习 ${todayRevDone} 词</span>
+        <span>·</span>
+        <span style="cursor:pointer;color:var(--mint-dark);font-weight:600;" onclick="toggleStudyOrderFromDrawer()">${studyOrderMode === 'shuffle' ? '🔀 乱序' : '🔤 顺序'}</span>
+      </div>
+
+      <a href="/assess/" style="display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px;border:1px dashed var(--line);border-radius:14px;background:#fff;text-decoration:none;color:inherit;">
+        <span style="font-size:22px;">📋</span>
+        <span style="flex:1;min-width:0;">
+          <b style="font-size:14px;color:#0f172a;">双三词汇测评 · 约12分钟</b>
+          <span class="muted" style="display:block;font-size:12px;margin-top:2px;">初三/高三词汇定位与薄弱维度诊断，先测再背更高效</span>
+        </span>
+        <span style="color:var(--mint-dark);font-weight:700;font-size:13px;flex-shrink:0;">去测评 →</span>
+      </a>
+    </div>
+  `;
+}
+
+function startStudySession(mode = 'new') {
+  // 游客可直接体验背词流程，进度存本机；登录后可云端同步
+  const s = getCurrentSession();
+
+  const area = document.getElementById('studyArea');
+  let phase = mode === 'new' ? 'new' : 'review';
+  let newBatchLearned = [];
+  let reviewDoneInSession = 0;
+  let pool = [];
+
+  if (phase === 'new') {
+    const fresh = db.filter(x => !isStudied(x));
+    const customFresh = fresh.filter(x => x.isCustom);
+    // level=adv 的拓展词不进入默认新词池（词典仍可查、词表仍可见）；生词本词不受限制
+    const regularFresh = sortPoolByOrder(fresh.filter(x => !x.isCustom && x.level !== 'adv'), studyOrderMode);
+    pool = [...customFresh, ...regularFresh].slice(0, NEW_WORDS_PER_GROUP);
+
+    if (!pool.length) {
+      area.innerHTML = `<div class="card empty" style="max-width:560px;margin:20px auto;"><h3>🎉 词库中所有新词已全部学完！</h3><p>可直接进入艾宾浩斯复习巩固已学词汇，或在顶部词典添加新词。</p><button class="btn primary pill" onclick="startStudySession('due')">进入 30 词复习</button></div>`;
+      return;
+    }
+    newBatchLearned = pool.slice();
+    lastLearnedBatch = newBatchLearned;
+  } else {
+    pool = buildAttachedReviewPool([]);
+    if (!pool.length) {
+      area.innerHTML = `<div class="card empty" style="max-width:560px;margin:20px auto;"><h3>🎉 暂无已学词汇，先去背第一组 15 个新词吧！</h3><button class="btn primary pill" onclick="startStudySession('new')">开始学习 15 新词</button></div>`;
+      return;
+    }
+    lastLearnedBatch = pool.slice(0, 15);
+  }
+
+  const topHeader = document.getElementById('appTopHeader');
+  if (topHeader) topHeader.style.display = 'none';
+
+  let i = 0;
+  let stage = 'recall';
+  let showHint = false;
+
+  function renderPhaseTransition(attachedPool) {
+    const isFreshmanRepeat = db.filter(x => isStudied(x)).length <= NEW_WORDS_PER_GROUP;
+    area.innerHTML = `
+      <div class="study-shell" style="justify-content:center;text-align:center;">
+        <div style="padding:20px 10px;">
+          <div style="font-size:48px;margin-bottom:10px;">🎯</div>
+          <h2 style="margin:0 0 8px;font-size:22px;color:#0f172a;">已完成本组 ${newBatchLearned.length} 个新词学习！</h2>
+          <p class="muted" style="font-size:14px;line-height:1.6;max-width:440px;margin:0 auto 22px;">
+            ${isFreshmanRepeat
+              ? `您当前为新生阶段（已学 ${newBatchLearned.length} 词），接下来将自动重复复习刚刚学过的 <b>${attachedPool.length} 个词汇</b>以加深第一印象！`
+              : `接下来进入附加复习环节，系统已按艾宾浩斯遗忘曲线为您筛选 <b>${attachedPool.length} 个复习词汇</b>。`
+            }
+          </p>
+          <button class="btn primary pill" style="width:100%;max-width:340px;" onclick="beginAttachedReviewPhase()">
+            🔄 开始附加复习 (${attachedPool.length} 词)
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.beginAttachedReviewPhase = function() {
+    phase = 'review';
+    pool = buildAttachedReviewPool(newBatchLearned);
+    i = 0;
+    stage = 'recall';
+    showHint = false;
+    renderCard();
+  };
+
+  function renderCard() {
+    if (i >= pool.length) {
+      save(true);
+      if (phase === 'new') {
+        const attachedPool = buildAttachedReviewPool(newBatchLearned);
+        if (attachedPool.length > 0) {
+          renderPhaseTransition(attachedPool);
+          return;
+        }
+      }
+      showStreakCelebration(newBatchLearned.length, reviewDoneInSession);
+      renderStudyHome();
+      return;
+    }
+
+    const x = pool[i];
+    const pct = Math.round(((i + 1) / pool.length) * 100);
+    const todayDoneNow = db.filter(w => isStudied(w) && w.learnedToday === today()).length;
+    const todayRevNow = getDailyReviewCount();
+    const phaseBadgeText = phase === 'new'
+      ? `第一步 · 新词学习 (${i + 1}/${pool.length})`
+      : `第二步 · 附加复习 (${i + 1}/${pool.length})`;
+
+    if (stage === 'recall') {
+      speakWord(x.word);
+      const retPct = getEbbinghausRetention(x);
+      const ageLabel = phase === 'new'
+        ? (x.isCustom ? '生词本新增词汇' : '本组新词 (15词/组)')
+        : `艾宾浩斯阶段 ${getEbbinghausStage(x)} · 估算保持率约 ${retPct}%`;
+
+      area.innerHTML = `
+        <div class="study-shell">
+          <div>
+            <div class="study-topbar">
+              <button class="btn mini" onclick="renderStudyHome()">&lsaquo; 返回</button>
+              <span class="muted" style="font-size:12px;font-weight:700;">${phaseBadgeText}</span>
+              <button class="btn mini" onclick="speakWord('${esc(x.word).replace(/'/g, "\\'")}')">🔊 发音</button>
+            </div>
+            <div class="thin-progress"><i style="width:${pct}%"></i></div>
+            <div class="hud-pill">
+              <div><span>当前环节</span><b>${phase === 'new' ? '15 新词' : '附加复习'}</b></div>
+              <div><span>今日已学新词</span><b>${todayDoneNow}</b></div>
+              <div><span>今日已复习</span><b>${todayRevNow}</b></div>
+            </div>
+          </div>
+
+          <div class="recall-center">
+            <span class="age-badge">${ageLabel}</span>
+            <h2 class="recall-word">${esc(x.word)}</h2>
+            <div class="recall-phonetic">
+              <span>${esc(x.phonetic || '')}</span>
+              <span style="color:var(--mint);cursor:pointer;" onclick="speakWord('${esc(x.word).replace(/'/g, "\\'")}')">🔊</span>
+            </div>
+            <button class="easy-pill" onclick="markTooEasy('${x.id}')">🗑 标记为太简单</button>
+
+            <div class="hint-tap" onclick="revealExampleHint()">
+              ${showHint
+                ? `<div style="background:rgba(255,255,255,.85);padding:12px 16px;border-radius:14px;color:#334155;"><b>语境提示：</b>${esc(x.example || x.meaning)}</div>`
+                : `尝试回想释义<br><span style="font-size:12px;opacity:.85;">点击此处查看语境提示</span>`
+              }
+            </div>
+          </div>
+
+          <div class="recall-actions">
+            <button class="recall-btn unknown" onclick="chooseRecall(false)">不认识</button>
+            <button class="recall-btn known" onclick="chooseRecall(true)">我认识</button>
+          </div>
+          ${!getCurrentSession() ? `<div class="muted" style="text-align:center;font-size:12px;margin-top:10px;">游客模式 · 进度保存在本机浏览器，<span style="color:var(--mint-dark);font-weight:600;cursor:pointer;" onclick="openLoginModal()">登录后可云端同步</span></div>` : ''}
+        </div>
+      `;
+    } else {
+      const nextDays = EBBINGHAUS_INTERVALS[getEbbinghausStage(x)] || 0;
+      area.innerHTML = `
+        <div class="study-shell">
+          <div>
+            <div class="study-topbar">
+              <button class="btn mini" onclick="renderStudyHome()">&lsaquo; 返回</button>
+              <span class="muted" style="font-size:12px;font-weight:700;">${phaseBadgeText}</span>
+              <span class="tag ok">${nextDays === 0 ? '已同步至错题本' : `艾宾浩斯 ${nextDays} 天后复习`}</span>
+            </div>
+            <div class="thin-progress"><i style="width:${pct}%"></i></div>
+
+            <div class="detail-head">
+              <div>
+                <h2 class="detail-word">${esc(x.word)} ${levelBadgeHtml(x.level)}</h2>
+                <div class="muted" style="font-size:14px;margin-top:4px;">${esc(x.phonetic || '')}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+                <button class="btn mini" onclick="speakWord('${esc(x.word).replace(/'/g, "\\'")}')">🔊 朗读</button>
+                <button class="easy-pill" style="font-size:11px;padding:4px 10px;" onclick="markStillUnfamiliar('${x.id}')">↩ 记错了/加入错题本</button>
+              </div>
+            </div>
+
+            <div class="dict-tabs">
+              <span class="dict-tab">核心词典释义</span>
+            </div>
+
+            <div class="detail-section">
+              <div class="sec-lbl">中文释义</div>
+              <div style="font-size:18px;font-weight:750;color:#0f172a;">${esc(x.meaning)}</div>
+            </div>
+
+            ${x.example ? `
+              <div class="detail-section">
+                <div class="sec-lbl">
+                  <span>【例句】语境记忆</span>
+                  <span style="color:var(--mint);cursor:pointer;" onclick="speakWord('${esc(x.example).replace(/'/g, "\\'")}')">🔊 读例句</span>
+                </div>
+                <div style="font-size:15px;color:#1e293b;line-height:1.55;margin-bottom:6px;">${esc(x.example)}</div>
+                <div class="muted" style="font-size:13px;">${esc(x.translation || '')}</div>
+              </div>
+            ` : ''}
+
+            <div class="detail-section">
+              <div class="sec-lbl"><span>单词笔记（自动保存）</span></div>
+              <input class="input" style="padding:8px 12px;font-size:13px;" value="${esc(x.note || '')}" placeholder="点击添加助记法、同义词或搭配笔记..." onchange="saveWordNote('${x.id}', this.value)">
+            </div>
+          </div>
+
+          <button class="btn primary pill" style="width:100%;margin-top:12px;" onclick="advanceNextWord()">
+            ${i === pool.length - 1
+              ? (phase === 'new' ? '完成新词学习，进入附加复习 &raquo;' : '完成今日学习与复习打卡 ✅')
+              : '下一个'
+            }
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  window.revealExampleHint = function() {
+    showHint = true;
+    renderCard();
+  };
+
+  window.markTooEasy = function(id) {
+    const x = db.find(v => String(v.id) === String(id));
+    if (x) {
+      const wasStudied = isStudied(x);
+      x.studied = true;
+      x.isEasy = true;
+      if (!wasStudied) x.learnedToday = today();
+      x.lastReviewed = today();
+      x.streak = 6;
+      x.nextReview = today() + DAY_MS * 30;
+      if (phase === 'review') {
+        incrementDailyReviewCount(1);
+        reviewDoneInSession++;
+      }
+      save(false);
+    }
+    i++;
+    stage = 'recall';
+    showHint = false;
+    renderCard();
+  };
+
+  window.chooseRecall = function(isKnown) {
+    const x = pool[i];
+    const real = db.find(v => String(v.id) === String(x.id));
+    if (real) {
+      const wasStudied = isStudied(real);
+      real.studied = true;
+      if (!wasStudied) real.learnedToday = today();
+      real.lastReviewed = today();
+
+      if (isKnown) {
+        playSound('correct');
+        const nextStage = Math.min(6, (Number(real.streak) || 0) + 1);
+        real.streak = nextStage;
+        const intervalDays = EBBINGHAUS_INTERVALS[nextStage] || 1;
+        real.nextReview = today() + intervalDays * DAY_MS;
+      } else {
+        playSound('wrong');
+        real.wrong = (Number(real.wrong) || 0) + 1;
+        real.lastWrongAt = Date.now();
+        real.streak = 0;
+        real.nextReview = today();
+      }
+      if (phase === 'review') {
+        incrementDailyReviewCount(1);
+        reviewDoneInSession++;
+      }
+      save(false);
+      renderWrong();
+    }
+    stage = 'detail';
+    renderCard();
+  };
+
+  window.markStillUnfamiliar = function(id) {
+    const real = db.find(v => String(v.id) === String(id));
+    if (real) {
+      real.wrong = (Number(real.wrong) || 0) + 1;
+      real.lastWrongAt = Date.now();
+      real.streak = 0;
+      real.nextReview = today();
+      save(false);
+      renderWrong();
+      alert(`已将 “${real.word}” 实时同步至“错题本”（累计答错 ${real.wrong} 次）！`);
+    }
+  };
+
+  window.saveWordNote = function(id, val) {
+    const real = db.find(v => String(v.id) === String(id));
+    if (real) {
+      real.note = String(val || '').trim();
+      save(false);
+    }
+  };
+
+  window.advanceNextWord = function() {
+    i++;
+    stage = 'recall';
+    showHint = false;
+    renderCard();
+  };
+
+  renderCard();
+}
+
+function startTestLastBatch() {
+  if (!lastLearnedBatch.length) { alert("暂无刚刚学过的单词记录"); return; }
+  showPage('test');
+  startTestWithPool(lastLearnedBatch, "本组学习成果验收");
+}
+
+function startTest() {
+  showPage('test');
+  const learnedPool = db.filter(x => isStudied(x));
+  if (!learnedPool.length) {
+    document.getElementById('testArea').innerHTML = '<div class="empty">你还没有学习过任何单词，先去背一组单词再来测试吧！</div>';
+    return;
+  }
+  startTestWithPool(learnedPool, "已学单词综合测试");
+}
+
+function startTestWithPool(customPool, titleName = "测试") {
+  let questionQueue = [];
+  customPool.forEach(item => {
+    questionQueue.push(item);
+    if (item.wrong > 0 || item.streak < 2) questionQueue.push(item);
+  });
+  questionQueue.sort(() => Math.random() - 0.5);
+  questionQueue = questionQueue.slice(0, 12);
+
+  let i = 0, score = 0, totalQ = questionQueue.length;
+  const testArea = document.getElementById('testArea');
+
+  function nextQuestion() {
+    if (i >= totalQ) {
+      save(true);
+      renderWrong();
+      testArea.innerHTML = `
+        <div class="score">${score}/${totalQ}</div>
+        <h2>🎉 ${titleName}完成！</h2>
+        <p class="muted">${getCurrentSession() ? '成绩与答错词汇已自动同步至当前账号与错题本。' : '成绩与答错词汇已保存在本机错题本；登录后可云端同步。'}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="btn primary pill" onclick="showPage('study')">返回背单词</button>
+          <button class="btn pill" onclick="showPage('wrong')">查看错题本</button>
+        </div>
+      `;
+      renderDataPage();
+      return;
+    }
+    const cur = questionQueue[i];
+    const isCnToEn = Math.random() < 0.3;
+    const distractors = db.filter(x => x.word !== cur.word).sort(() => Math.random() - 0.5).slice(0, 3);
+    const options = [cur, ...distractors].sort(() => Math.random() - 0.5);
+
+    if (!isCnToEn) {
+      speakWord(cur.word);
+      testArea.innerHTML = `
+        <div class="muted" style="font-size:12px;">${titleName} · 第 ${i + 1} / ${totalQ} 题 (看英选中)</div>
+        <div style="font-size:38px;font-weight:850;margin:12px 0;">${esc(cur.word)}</div>
+        <button class="btn mini" style="margin-bottom:14px;" onclick="speakWord('${esc(cur.word).replace(/'/g, "\\'")}')">🔊 重播发音</button>
+        <div class="options">
+          ${options.map(o => `<button class="option" onclick="ans('${esc(o.word).replace(/'/g, "\\'")}', '${esc(cur.word).replace(/'/g, "\\'")}')">${esc(o.meaning)}</button>`).join('')}
+        </div>
+      `;
+    } else {
+      testArea.innerHTML = `
+        <div class="muted" style="font-size:12px;">${titleName} · 第 ${i + 1} / ${totalQ} 题 (看中选英)</div>
+        <div style="font-size:26px;font-weight:800;color:var(--mint-dark);margin:16px 0;">${esc(cur.meaning)}</div>
+        <div class="options">
+          ${options.map(o => `<button class="option" onclick="ans('${esc(o.word).replace(/'/g, "\\'")}', '${esc(cur.word).replace(/'/g, "\\'")}')"><b>${esc(o.word)}</b></button>`).join('')}
+        </div>
+      `;
+    }
+
+    window.ans = function(selectedWord, correctWord) {
+      const real = db.find(x => x.word === correctWord);
+      if (selectedWord === correctWord) {
+        playSound('correct');
+        score++;
+        if (real) {
+          real.right++;
+          const nextStage = Math.min(6, (Number(real.streak) || 0) + 1);
+          real.streak = nextStage;
+          real.lastReviewed = today();
+          if (real.studied) real.nextReview = today() + (EBBINGHAUS_INTERVALS[nextStage] || 1) * DAY_MS;
+        }
+      } else {
+        playSound('wrong');
+        if (real) {
+          real.studied = true;
+          real.wrong = (Number(real.wrong) || 0) + 1;
+          real.lastWrongAt = Date.now();
+          real.streak = 0;
+          real.nextReview = today();
+        }
+        questionQueue.push(cur);
+        totalQ = questionQueue.length;
+      }
+      save(false);
+      renderWrong();
+      i++;
+      setTimeout(nextQuestion, 200);
+    };
+  }
+  nextQuestion();
+}
+
+function getSortedWrongPool() {
+  return db
+    .filter(x => Number(x.wrong) > 0)
+    .sort((a, b) => {
+      if ((b.lastWrongAt || 0) !== (a.lastWrongAt || 0)) return (b.lastWrongAt || 0) - (a.lastWrongAt || 0);
+      return (b.wrong || 0) - (a.wrong || 0);
+    });
+}
+
+function startWrongTest() {
+  const wrongPool = getSortedWrongPool();
+  if (!wrongPool.length) { alert("太棒了，目前没有错题！"); return; }
+  showPage('test');
+  startTestWithPool(wrongPool, "错题消灭专项测试");
+}
+
+function renderWrong() {
+  const wrongAreaEl = document.getElementById('wrongArea');
+  if (!wrongAreaEl) return;
+  const wrongPool = getSortedWrongPool();
+  wrongAreaEl.innerHTML = wrongPool.length
+    ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="muted" style="font-size:13px;">共 <b>${wrongPool.length}</b> 个历史答错词汇（按最近答错时间置顶）</span>
+       </div>
+       <div class="table-container"><table class="table">
+         <tr><th>错题单词</th><th>音标</th><th>释义</th><th>累计答错</th><th>操作</th></tr>
+         ${wrongPool.map(x => `
+           <tr>
+             <td><b>${esc(x.word)}</b></td>
+             <td class="muted">${esc(x.phonetic || '')}</td>
+             <td>${esc(x.meaning)}</td>
+             <td><span class="tag bad">答错 ${x.wrong} 次</span></td>
+             <td><button class="btn mini" onclick="speakWord('${esc(x.word).replace(/'/g, "\\'")}')">🔊 发音</button></td>
+           </tr>
+         `).join('')}
+       </table></div>`
+    : `<div class="empty">🎉 目前没有错题，背单词或测试中答错的词汇会自动同步到这里！</div>`;
+}
+
+function renderWords() {
+  const keyword = (document.getElementById('search')?.value || '').toLowerCase().trim();
+  const filtered = db.filter(x => x.word.toLowerCase().includes(keyword) || x.meaning.includes(keyword));
+  document.getElementById('wordArea').innerHTML = filtered.length
+    ? `<table class="table"><tr><th>词汇/短语</th><th>释义</th><th>来源/状态</th><th>发音</th></tr>` +
+      filtered.slice(0, 120).map(x => `<tr><td><b>${esc(x.word)}</b>${x.isCustom ? ' <span class="tag warn" style="font-size:10px;padding:2px 6px;">生词本</span>' : ''} ${levelBadgeHtml(x.level)}</td><td>${esc(x.meaning)}</td><td><span class="tag ${x.studied ? (isMasteredWord(x) ? 'ok' : 'warn') : ''}">${x.studied ? (isMasteredWord(x) ? '已掌握' : '已学习') : '未学'}</span></td><td><button class="btn mini" onclick="speakWord('${esc(x.word).replace(/'/g, "\\'")}')">🔊</button></td></tr>`).join('') +
+      `</table>`
+    : `<div class="empty">未找到匹配的词汇，可在顶部全量英汉词典搜索栏中查找全网词汇并加入生词本</div>`;
+}
+
+/* 账号系统：student + 不重复数字 注册与账号密码登录 */
+function showAuthInlineMsg(text, type = 'err') {
+  const box = document.getElementById('authInlineMsg');
+  if (!box) return;
+  if (!text) {
+    box.className = 'inline-alert';
+    box.textContent = '';
+    return;
+  }
+  box.className = `inline-alert ${type}`;
+  box.textContent = text;
+}
+
+function switchAuthTab(mode, btn) {
+  showAuthInlineMsg('');
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    const targetTab = document.querySelector(`.auth-tab[data-authmode="${mode}"]`);
+    if (targetTab) targetTab.classList.add('active');
+  }
+  ['login', 'register'].forEach(m => {
+    const p = document.getElementById(`authPanel-${m}`);
+    if (p) p.style.display = (m === mode) ? 'block' : 'none';
+  });
+  const titleEl = document.getElementById('modalTitle');
+  if (titleEl) {
+    titleEl.textContent = mode === 'register'
+      ? '新账号注册（student + 数字）'
+      : '学生账号登录';
+  }
+}
+
+function switchToAuthTabs(mode = 'login') {
+  document.getElementById('loggedInView').style.display = 'none';
+  document.getElementById('loginFormView').style.display = 'block';
+  switchAuthTab(mode);
+}
+
+function completeAccountSwitch(sessionObj) {
+  if (cloudSaveTimer) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = null;
+  }
+  // 游客转登录：若该账号本机尚无学习进度，把游客进度（词库/打卡/今日复习）带入账号，避免白背
+  try {
+    const accDbKey = getScopedStorageKey('db', sessionObj);
+    const accDb = JSON.parse(localStorage.getItem(accDbKey) || 'null');
+    const accHasProgress = Array.isArray(accDb) && accDb.some(x => x && (x.studied || x.isCustom || x.right > 0 || x.wrong > 0));
+    if (!accHasProgress) {
+      const guestDbRaw = localStorage.getItem('wordflow_guest_db');
+      const guestDb = JSON.parse(guestDbRaw || 'null');
+      const guestHasProgress = Array.isArray(guestDb) && guestDb.some(x => x && (x.studied || x.isCustom || x.right > 0 || x.wrong > 0));
+      if (guestHasProgress) {
+        localStorage.setItem(accDbKey, guestDbRaw);
+        ['streak', 'daily_review_log'].forEach(k => {
+          const v = localStorage.getItem('wordflow_guest_' + k);
+          if (v) localStorage.setItem(getScopedStorageKey(k, sessionObj), v);
+        });
+      }
+    }
+  } catch (e) {}
+  localStorage.setItem('wordflow_user_session', JSON.stringify(sessionObj));
+  loadScopedDataIntoMemory();
+  closeLoginModal();
+  refreshAllViewsForCurrentAccount();
+}
+
+async function getClientPublicIp() {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.ip) return String(data.ip).trim();
+    }
+  } catch (e) {}
+  let fallbackId = localStorage.getItem('wordflow_device_ip_fallback');
+  if (!fallbackId) {
+    fallbackId = 'dev_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('wordflow_device_ip_fallback', fallbackId);
+  }
+  return fallbackId;
+}
+
+async function handleRegisterOption1() {
+  showAuthInlineMsg('');
+  const rawAcc = document.getElementById('regStudentInput').value.trim().toLowerCase();
+  const pwd = document.getElementById('regPasswordInput').value.trim();
+  const pwd2 = document.getElementById('regPasswordConfirmInput').value.trim();
+
+  if (!/^student\d+$/.test(rawAcc)) {
+    showAuthInlineMsg('账号格式不正确：必须以 student 开头并紧跟任意数字（例如：student01、student123）。', 'err');
+    return;
+  }
+  if (!pwd || pwd.length < 6) {
+    showAuthInlineMsg('请设置至少 6 位数的密码。', 'err');
+    return;
+  }
+  if (pwd !== pwd2) {
+    showAuthInlineMsg('两次输入的密码不一致，请重新确认。', 'err');
+    return;
+  }
+
+  const regBtn = document.getElementById('regSubmitBtn');
+  regBtn.disabled = true;
+  regBtn.textContent = '正在校验编号与 IP...';
+
+  try {
+    const clientIp = await getClientPublicIp();
+    const localIpMap = JSON.parse(localStorage.getItem('wordflow_ip_registry') || '{}');
+    const localAccRegistry = JSON.parse(localStorage.getItem('wordflow_registered_accounts') || '{}');
+
+    if (localIpMap[clientIp] && localIpMap[clientIp] !== rawAcc) {
+      showAuthInlineMsg(`当前网络 IP（${clientIp}）已注册过账号 ${localIpMap[clientIp]}，每个 IP 仅允许注册一个账号，请直接登录。`, 'err');
+      return;
+    }
+
+    if (isCloudEnabled) {
+      const ipKey = 'ip_lock_' + clientIp.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const { data: ipRows } = await spClient.from('student_progress').select('words_json').eq('account_name', ipKey).limit(1);
+      if (Array.isArray(ipRows) && ipRows.length > 0) {
+        let boundAcc = '';
+        try { boundAcc = JSON.parse(ipRows[0].words_json || '{}').boundAccount || ''; } catch (e) {}
+        if (boundAcc && boundAcc !== rawAcc) {
+          localIpMap[clientIp] = boundAcc;
+          localStorage.setItem('wordflow_ip_registry', JSON.stringify(localIpMap));
+          showAuthInlineMsg(`当前网络 IP（${clientIp}）已注册过账号（${boundAcc}），每个 IP 仅允许注册一个账号。`, 'err');
+          return;
+        }
+      }
+
+      const { data: dupRows } = await spClient.from('student_progress').select('account_name').eq('account_name', rawAcc).limit(1);
+      if (Array.isArray(dupRows) && dupRows.length > 0) {
+        showAuthInlineMsg(`账号 ${rawAcc} 已被注册，编号不可重复，请更换其他数字（例如 ${rawAcc}1）。`, 'err');
+        return;
+      }
+    }
+
+    if (localAccRegistry[rawAcc]) {
+      showAuthInlineMsg(`账号 ${rawAcc} 已被注册，请更换其他数字编号。`, 'err');
+      return;
+    }
+
+    let userId = stringToUuid('acc_' + rawAcc);
+    const targetEmail = formatEmail(rawAcc, 'yummyword.com');
+    const pwdHash = btoa(encodeURIComponent(pwd));
+    const authMeta = { pwdHash, ip: clientIp, createdAt: Date.now() };
+
+    if (isCloudEnabled) {
+      try {
+        const signUpRes = await spClient.auth.signUp({ email: targetEmail, password: pwd });
+        if (signUpRes && signUpRes.error) {
+          const msgLower = String(signUpRes.error.message || '').toLowerCase();
+          if (msgLower.includes('already')) {
+            showAuthInlineMsg(`账号 ${rawAcc} 已被注册，编号不可重复，请更换其他数字编号。`, 'err');
+            return;
+          }
+        } else if (signUpRes && signUpRes.data && signUpRes.data.user && isValidUuid(signUpRes.data.user.id)) {
+          userId = signUpRes.data.user.id;
+        }
+      } catch (e) {}
+    }
+
+    localIpMap[clientIp] = rawAcc;
+    localStorage.setItem('wordflow_ip_registry', JSON.stringify(localIpMap));
+
+    localAccRegistry[rawAcc] = authMeta;
+    localStorage.setItem('wordflow_registered_accounts', JSON.stringify(localAccRegistry));
+
+    const sessionObj = { user_id: userId, account_name: rawAcc, email: targetEmail };
+    completeAccountSwitch(sessionObj);
+    localStorage.setItem(getScopedStorageKey('db', sessionObj), JSON.stringify(db));
+
+    if (isCloudEnabled) {
+      const nowIso = new Date().toISOString();
+      const ipKey = 'ip_lock_' + clientIp.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const ipUuid = stringToUuid(ipKey);
+
+      await spClient.from('student_progress').upsert({
+        user_id: userId,
+        account_name: rawAcc,
+        words_json: buildCompactCloudPayload(db, getStreakState(sessionObj), { date: todayIsoKey(), count: 0 }, authMeta),
+        updated_at: nowIso
+      }, { onConflict: 'user_id' });
+
+      try {
+        await spClient.from('student_progress').upsert({
+          user_id: ipUuid,
+          account_name: ipKey,
+          words_json: JSON.stringify({ boundAccount: rawAcc, ip: clientIp, createdAt: nowIso }),
+          updated_at: nowIso
+        }, { onConflict: 'user_id' });
+      } catch (e) {}
+    }
+  } catch (e) {
+    showAuthInlineMsg('网络异常，请稍后重试。', 'err');
+  } finally {
+    regBtn.disabled = false;
+    regBtn.textContent = '完成注册并登录';
+  }
+}
+
+async function handleLogin() {
+  showAuthInlineMsg('');
+  const rawAcc = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+  const password = document.getElementById('loginPasswordInput').value.trim();
+
+  if (!rawAcc || !password) {
+    showAuthInlineMsg('请输入 student 账号和密码后再登录。', 'err');
+    return;
+  }
+  if (!/^student\d+$/.test(rawAcc)) {
+    showAuthInlineMsg('请输入正确的 student + 数字账号（例如：student01）。', 'err');
+    return;
+  }
+
+  const loginBtn = document.getElementById('submitLoginBtn');
+  loginBtn.disabled = true;
+  loginBtn.textContent = '正在登录...';
+
+  try {
+    const localAccRegistry = JSON.parse(localStorage.getItem('wordflow_registered_accounts') || '{}');
+    const inputHash = btoa(encodeURIComponent(password));
+    let resolvedUserId = stringToUuid('acc_' + rawAcc);
+    let verified = false;
+
+    if (localAccRegistry[rawAcc] && localAccRegistry[rawAcc].pwdHash) {
+      if (localAccRegistry[rawAcc].pwdHash !== inputHash) {
+        showAuthInlineMsg('密码错误，请检查后重新输入。', 'err');
+        return;
+      }
+      verified = true;
+    }
+
+    if (isCloudEnabled) {
+      const { data: rows } = await spClient
+        .from('student_progress')
+        .select('user_id, account_name, words_json')
+        .eq('account_name', rawAcc)
+        .limit(1);
+
+      if (Array.isArray(rows) && rows.length > 0) {
+        if (isValidUuid(rows[0].user_id)) resolvedUserId = rows[0].user_id;
+        const bundle = parseCloudPayload(rows[0].words_json);
+        if (bundle && bundle.authMeta && bundle.authMeta.pwdHash) {
+          if (bundle.authMeta.pwdHash !== inputHash) {
+            showAuthInlineMsg('密码错误，请检查后重新输入。', 'err');
+            return;
+          }
+          verified = true;
+        } else {
+          verified = true;
+        }
+      }
+    }
+
+    if (!verified && isCloudEnabled) {
+      const candidateEmails = [
+        formatEmail(rawAcc, 'yummyword.com'),
+        formatEmail(rawAcc, 'wordflow.com')
+      ];
+      for (const em of candidateEmails) {
+        try {
+          const authRes = await spClient.auth.signInWithPassword({ email: em, password });
+          if (authRes && !authRes.error && authRes.data && authRes.data.user) {
+            if (isValidUuid(authRes.data.user.id)) resolvedUserId = authRes.data.user.id;
+            verified = true;
+            break;
+          }
+          if (authRes && authRes.error && String(authRes.error.message || '').toLowerCase().includes('email not confirmed')) {
+            if (localStorage.getItem(getScopedStorageKey('db', { account_name: rawAcc }))) {
+              verified = true;
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (!verified) {
+      const hasLegacyLocalDb = localStorage.getItem(getScopedStorageKey('db', { account_name: rawAcc })) !== null;
+      const hasLegacyLocalStreak = localStorage.getItem(getScopedStorageKey('streak', { account_name: rawAcc })) !== null;
+      if (hasLegacyLocalDb || hasLegacyLocalStreak) {
+        verified = true;
+      }
+    }
+
+    if (!verified) {
+      showAuthInlineMsg(`账号 ${rawAcc} 尚未注册，请先切换到“新账号注册”完成注册。`, 'err');
+      return;
+    }
+
+    if (!localAccRegistry[rawAcc]) {
+      localAccRegistry[rawAcc] = { pwdHash: inputHash, createdAt: Date.now() };
+      localStorage.setItem('wordflow_registered_accounts', JSON.stringify(localAccRegistry));
+    }
+
+    const targetEmail = formatEmail(rawAcc, 'yummyword.com');
+    const sessionObj = { user_id: resolvedUserId, account_name: rawAcc, email: targetEmail };
+    completeAccountSwitch(sessionObj);
+    setSyncStatusText('☁️ 正在同步...', 'warn');
+
+    if (isCloudEnabled) {
+      pullAndMergeAccountCloudProgress(sessionObj);
+    }
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = '立即登录';
+  }
+}
+
+function handleLogout() {
+  if (cloudSaveTimer) {
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = null;
+  }
+  const cur = getCurrentSession();
+  if (cur && cur.account_name) {
+    localStorage.setItem(getScopedStorageKey('db', cur), JSON.stringify(db));
+  }
+  localStorage.removeItem('wordflow_user_session');
+  if (isCloudEnabled) { try { spClient.auth.signOut(); } catch (e) {} }
+  loadScopedDataIntoMemory();
+  closeLoginModal();
+  refreshAllViewsForCurrentAccount();
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+function openLoginModal() {
+  showAuthInlineMsg('');
+  const s = getCurrentSession();
+  if (s && s.account_name) {
+    document.getElementById('loggedInView').style.display = 'block';
+    document.getElementById('loginFormView').style.display = 'none';
+    document.getElementById('loggedAccountDisplay').textContent = s.account_name;
+  } else {
+    switchToAuthTabs('login');
+  }
+  document.getElementById('loginModal').classList.add('show');
+}
+function closeLoginModal() { document.getElementById('loginModal').classList.remove('show'); }
+
+function showPage(id) {
+  const topHeader = document.getElementById('appTopHeader');
+  if (topHeader) {
+    topHeader.style.display = (id === 'mobileSearch') ? 'none' : 'flex';
+  }
+
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  if (id === 'study') renderStudyHome();
+  if (id === 'data') renderDataPage();
+  if (id === 'wrong') renderWrong();
+  if (id === 'words') renderWords();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    const s = getCurrentSession();
+    if (s) pullAndMergeAccountCloudProgress(s);
+  }
+});
+
+loadScopedDataIntoMemory();
+refreshAllViewsForCurrentAccount();
+initVocabularyFromCsv();
+</script>
+</body>
+</html>
