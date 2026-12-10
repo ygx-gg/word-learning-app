@@ -207,7 +207,7 @@ function renderReport(){
  const r=result, dims=Object.keys(DIMS[track]);
  const trackName=track==="chusan"?"初三 · 中考冲刺":"高三 · 高考冲刺";
  let h=`<h2>测评报告预览</h2>`;
- h+=`<p class="sub">${trackName}词汇定位：<b>${r.band}档</b>，估算词汇量约 <b>${r.est-r.err}–${r.est+r.err} 词</b>（抽样估算，误差约 ±${r.err}），最弱维度是<b>${DIMS[track][r.weakest]}</b>。本次答对 ${r.totalRight}/${r.total} 题，用时约 ${r.minutes} 分钟。</p>`;
+ h+=`<p class="sub">${trackName}词汇定位：<b>${r.band}档</b>，估算词汇量约 <b>${Math.max(0,r.est-r.err)}–${r.est+r.err} 词</b>（抽样估算，误差约 ±${r.err}），最弱维度是<b>${DIMS[track][r.weakest]}</b>。本次答对 ${r.totalRight}/${r.total} 题，用时约 ${r.minutes} 分钟。</p>`;
  if(r.unknownCount>=12) h+=`<p class="sub">「不认识」选了 ${r.unknownCount} 题，本次结果按参考定位看待，正式诊断建议线下确认。</p>`;
  h+=`<h3>错题回顾（${r.wrongs.length} 题）</h3>`;
  if(r.wrongs.length===0) h+=`<p class="sub">本次全部答对，没有错题。</p>`;
