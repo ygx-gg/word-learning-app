@@ -1501,6 +1501,10 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
   const qLower = rawQuery.toLowerCase();
   const container = document.getElementById(targetContainerId);
   if (!container) return;
+  // 防竞态：只接受最后一次搜索的结果，避免慢响应覆盖新结果（表现为“时有时无”）
+  const searchToken = (window.__dictSearchToken = (window.__dictSearchToken || 0) + 1);
+  const isStale = () => window.__dictSearchToken !== searchToken;
+  let cloudFailed = false;
 
   container.innerHTML = `<div class="muted" style="padding:18px;text-align:center;font-size:13px;">🔍 正在检索词典“${esc(rawQuery)}”...</div>`;
   if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
@@ -1531,7 +1535,7 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
         ({ data } = await queryBuilder);
       } else {
         const cols = 'word, phonetic, meaning, tag, exchange';
-        const runQ = async build => { try { const r = await build(spClient.from('dictionary').select(cols)); return Array.isArray(r.data) ? r.data : []; } catch (e) { return []; } };
+        const runQ = async build => { try { const r = await build(spClient.from('dictionary').select(cols)); if (r.error) { cloudFailed = true; return []; } return Array.isArray(r.data) ? r.data : []; } catch (e) { cloudFailed = true; return []; } };
         // 1) 精确匹配
         data = await runQ(q => q.eq('word_lower', qLower).limit(5));
         // 2) 词首前缀
@@ -1545,6 +1549,15 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
         }
         // 4) 包含匹配兜底
         if (!data.length) data = await runQ(q => q.ilike('word_lower', `%${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
+        // 5) 拼写纠错兜底：按前 3 字母取候选池，本地算编辑距离找近形词（如 extravagent → extravagant）
+        if (!data.length && qLower.length >= 4 && /^[a-z'-]+$/.test(qLower)) {
+          const pool = await runQ(q => q.ilike('word_lower', `${escapeLikePattern(qLower.slice(0, 3))}%`).order('word_lower', { ascending: true }).limit(80));
+          if (pool.length) {
+            const near = nearFormSuggestions(qLower, pool.map(x => x.word));
+            const byWord = new Map(pool.map(x => [String(x.word || '').toLowerCase(), x]));
+            data = near.map(w => byWord.get(w)).filter(Boolean);
+          }
+        }
       }
       if (Array.isArray(data)) {
         // 云端同名词条的词形变化/考试标签合并到本地词条上，详情页可直接展示
@@ -1558,17 +1571,21 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
     } catch (e) {}
   }
 
+  if (isStale()) return; // 已有更新的搜索在跑，丢弃这次过期结果
   const hasExactHit = localMatches.some(x => x.word.toLowerCase() === qLower) || cloudMatches.some(x => String(x.word || '').toLowerCase() === qLower)
     || localStem.length > 0 || cloudMatches.some(x => stems.includes(String(x.word || '').toLowerCase()));
   const suggestions = hasExactHit ? [] : nearFormSuggestions(qLower, cloudMatches.map(x => x.word));
+  const meaningOf = w => { const c = cloudMatches.find(x => String(x.word || '').toLowerCase() === w); if (c) return String(c.meaning || '').split(/[；;]/)[0].slice(0, 18); const l = db.find(x => x.word.toLowerCase() === w); return l ? String(l.meaning || '').split(/[；;]/)[0].slice(0, 18) : ''; };
   const suggestionHtml = suggestions.length ? `
     <div style="padding:12px 16px 4px;">
       <div class="muted" style="font-size:12px;margin-bottom:8px;">你是不是想查：</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">${suggestions.map(w => `<button type="button" class="btn mini" onclick="executeHybridDictionarySearch('${esc(w)}', '${targetContainerId}')">${esc(w)}</button>`).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">${suggestions.map(w => `<button type="button" class="btn mini" style="display:flex;justify-content:space-between;gap:10px;text-align:left;" onclick="executeHybridDictionarySearch('${esc(w)}', '${targetContainerId}')"><b>${esc(w)}</b><span class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(meaningOf(w))}</span></button>`).join('')}</div>
     </div>` : '';
 
   if (!localMatches.length && !cloudMatches.length) {
-    container.innerHTML = `<div class="muted" style="padding:20px;text-align:center;font-size:13px;">词典中暂未找到“<b>${esc(rawQuery)}</b>”，请检查拼写后重试</div>` + suggestionHtml;
+    container.innerHTML = (cloudFailed && isEnglishQuery
+      ? `<div class="muted" style="padding:20px;text-align:center;font-size:13px;">云端词典暂时没连上，本地词书里也没有“<b>${esc(rawQuery)}</b>”。<br><button type="button" class="btn mini primary" style="margin-top:10px;" onclick="executeHybridDictionarySearch('${esc(rawQuery)}', '${targetContainerId}')">重新查一次</button></div>`
+      : `<div class="muted" style="padding:20px;text-align:center;font-size:13px;">词典中暂未找到“<b>${esc(rawQuery)}</b>”，请检查拼写后重试</div>`) + suggestionHtml;
     if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
     return;
   }
@@ -1726,6 +1743,47 @@ function levelBadgeHtml(level) {
   return '';
 }
 
+
+/* ===== 巧记卡（39词，按词频扩量中）===== */
+const MNEMONIC_CARDS = {"according": {"t": "词根拆解", "x": "a + cord（绳子）+ -ing：按绳子量，照着办"}, "activity": {"t": "词根拆解", "x": "act（行动）+ -ivity：动起来，就是活动"}, "animal": {"t": "谐音巧记", "x": "animal 谐音「安你猫」：安顿好你的猫，它是动物"}, "another": {"t": "词根拆解", "x": "an + other（其他）：一个之外，还有另一个"}, "anything": {"t": "词根拆解", "x": "any（任何）+ thing（事）：任何一件事"}, "beautiful": {"t": "词根拆解", "x": "beauty（美）+ -ful（满）：满满都是美"}, "because": {"t": "词根拆解", "x": "be + cause（原因）：有原因，才说因为"}, "become": {"t": "词根拆解", "x": "be + come（来）：来了，就变成新的样子"}, "believe": {"t": "巧记", "x": "be-lie-ve：中间藏着 lie（谎言），相信之前先分辨"}, "collect": {"t": "词根拆解", "x": "col-（一起）+ -lect（挑）：挑到一起，就是收集"}, "company": {"t": "词根拆解", "x": "com-（一起）+ -pany（面包）：一起吃面包的人，就是公司"}, "country": {"t": "词根拆解", "x": "count（数）+ -ry：数一数乡村的山和田，就是这个国家"}, "decide": {"t": "词根拆解", "x": "de-（切下）+ -cide（切）：一刀切下，就是决定"}, "different": {"t": "词根拆解", "x": "diff-（分开）+ -erent：分开看，全都不一样"}, "difficult": {"t": "词根拆解", "x": "dif-（分开）+ -ficult（做）：分开做都难，就是困难"}, "enjoy": {"t": "词根拆解", "x": "en（进入）+ joy（快乐）：走进快乐里"}, "example": {"t": "词根拆解", "x": "ex-（拿出）+ -ample（大）：拿出一个大的，就是例子"}, "excite": {"t": "词根拆解", "x": "ex-（出）+ -cite（唤起）：把劲儿唤出来，就是兴奋"}, "festival": {"t": "词根拆解", "x": "fest-（庆祝）+ -ival：庆祝的日子，就是节日"}, "follow": {"t": "意境", "x": "follow：小鸭子排队跟妈妈，一步不落"}, "forget": {"t": "词根拆解", "x": "for-（掉）+ get（拿到）：拿到又掉了，就是忘记"}, "happen": {"t": "谐音巧记", "x": "happen 谐音「海喷」：海水突然喷出来，事情发生了"}, "healthy": {"t": "词根拆解", "x": "health（健康）+ -y：满满健康，就是健康的"}, "however": {"t": "词根拆解", "x": "how（怎样）+ ever（无论）：不管怎样，然而"}, "important": {"t": "谐音巧记", "x": "import（进口）+ ant（蚂蚁）：蚂蚁搬进口货，件件重要"}, "interest": {"t": "词根拆解", "x": "in（进入）+ -terest：钻进去，才有兴趣"}, "language": {"t": "词根拆解", "x": "lang-（舌头）+ -uage：舌头说的话，就是语言"}, "popular": {"t": "词根拆解", "x": "pop（流行乐）+ -ular：一首 pop 歌，人人都爱"}, "probably": {"t": "词根拆解", "x": "prob-（证明）+ -ably：多半能证明，就是大概"}, "problem": {"t": "谐音巧记", "x": "pro-blem 谐音「破不了」：难题就是破不了的关"}, "remember": {"t": "词根拆解", "x": "re（再次）+ member（成员）：老成员回来，全都记得"}, "scientist": {"t": "词根拆解", "x": "science（科学）+ -ist（人）：搞科学的人，就是科学家"}, "special": {"t": "谐音巧记", "x": "special 谐音「撕背秀」：特别的演出，撕开幕布秀"}, "tomorrow": {"t": "词根拆解", "x": "to + morrow（早晨）：走向下一个早晨，就是明天"}, "travel": {"t": "谐音巧记", "x": "travel 谐音「拖我」：拖着行李箱去旅行"}, "understand": {"t": "词根拆解", "x": "under（在下面）+ stand（站）：站到下面托住，就明白了"}, "usually": {"t": "词根拆解", "x": "use（使用）+ -ually：天天用的，就是通常"}, "visit": {"t": "词根拆解", "x": "vi-（看）+ -sit（坐）：去别人家坐坐，就是拜访"}, "worry": {"t": "谐音巧记", "x": "worry 谐音「我日夜」：日夜惦记，就是担心"}};
+function mnemonicBtnHtml(word) {
+  const w = String(word || '').trim().toLowerCase();
+  if (!MNEMONIC_CARDS[w]) return '';
+  return `<button type="button" class="btn mini" style="background:#fef3c7;color:#92400e;border-color:#fde68a;font-weight:700;" onclick="event.stopPropagation();openMnemonicCard('${w}')">💡 巧记卡</button>`;
+}
+function openMnemonicCard(word) {
+  const w = String(word || '').trim().toLowerCase();
+  const m = MNEMONIC_CARDS[w];
+  if (!m) return;
+  let modal = document.getElementById('mnemonicModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'mnemonicModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;max-height:92vh;overflow:auto;padding:16px;text-align:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="font-size:18px;color:#0f172a;">${esc(w)} <span style="font-size:12px;color:#059669;background:#dff5ec;border-radius:999px;padding:2px 10px;">${esc(m.t)}</span></b>
+      <button type="button" class="btn mini" onclick="document.getElementById('mnemonicModal').remove()">✕</button>
+    </div>
+    <div id="mnemonicImgBox" style="background:#f2faf7;border-radius:14px;min-height:300px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px;">巧记卡加载中…</div>
+    <div style="margin-top:12px;font-size:15px;line-height:1.6;color:#1e293b;text-align:left;">${esc(m.x)}</div>
+  </div>`;
+  const show = () => {
+    const box = document.getElementById('mnemonicImgBox');
+    if (box && window.__mnemonicImg && window.__mnemonicImg[w])
+      box.innerHTML = `<img src="${window.__mnemonicImg[w]}" alt="${esc(w)} 巧记卡" style="width:100%;border-radius:14px;display:block;">`;
+  };
+  if (window.__mnemonicImg && window.__mnemonicImg[w]) { show(); return; }
+  const s = document.createElement('script');
+  s.src = './mnemonic/' + w + '.js';
+  s.onload = show;
+  s.onerror = () => { const b = document.getElementById('mnemonicImgBox'); if (b) b.textContent = '巧记卡加载失败，请检查网络后重试。'; };
+  document.head.appendChild(s);
+}
+
 function openDictDetailModal(cacheKey) {
   const entry = window.__dictResultCache[cacheKey];
   if (!entry) return;
@@ -1805,6 +1863,7 @@ function openDictDetailModal(cacheKey) {
       </div>
     ` : ''}
 
+    ${MNEMONIC_CARDS[String(entry.word).trim().toLowerCase()] ? `<div style="margin-top:14px;text-align:center;">${mnemonicBtnHtml(entry.word)}</div>` : ''}
     <div style="display:flex;gap:10px;margin-top:16px;">
       <button type="button" class="btn" style="flex:1;" onclick="closeDictDetailModal()">关闭</button>
       ${localWord
@@ -3101,6 +3160,7 @@ function startStudySession(mode = 'new') {
               <div class="sec-lbl">中文释义</div>
               <div style="font-size:18px;font-weight:750;color:#0f172a;">${esc(x.meaning)}</div>
             </div>
+            ${MNEMONIC_CARDS[String(x.word).trim().toLowerCase()] ? `<div style="margin:4px 0 10px;">${mnemonicBtnHtml(x.word)}</div>` : ''}
 
             ${x.example ? `
               <div class="detail-section">
