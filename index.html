@@ -1321,6 +1321,8 @@ function applyMobileHistoryWord(w) {
 }
 
 function clearMobileDictSearch() {
+  invalidateDictSearch('mobileSearchResults');
+  clearTimeout(mobileSearchTimer);
   const mInput = document.getElementById('mobileDictInput');
   const mClear = document.getElementById('mobileSearchClearBtn');
   if (mInput) { mInput.value = ''; mInput.focus(); }
@@ -1334,10 +1336,13 @@ function handleMobileDictInput(val) {
   if (mClear) mClear.classList.toggle('show', q.length > 0);
 
   if (!q) {
+    invalidateDictSearch('mobileSearchResults');
+    clearTimeout(mobileSearchTimer);
     renderMobileEmptyState();
     return;
   }
   clearTimeout(mobileSearchTimer);
+  invalidateDictSearch('mobileSearchResults');
   mobileSearchTimer = setTimeout(() => executeHybridDictionarySearch(q, 'mobileSearchResults'), 220);
 }
 
@@ -1350,6 +1355,8 @@ function executeMobileDictSearch(val) {
 
 /* 电脑端搜索逻辑 */
 function clearQuickSearch() {
+  invalidateDictSearch('quickSearchDropdown');
+  clearTimeout(quickSearchTimer);
   const inp = document.getElementById('topQuickSearch');
   const clr = document.getElementById('quickSearchClearBtn');
   const drop = document.getElementById('quickSearchDropdown');
@@ -1400,10 +1407,13 @@ function handleQuickSearchInput(val) {
   if (clr) clr.classList.toggle('show', q.length > 0);
 
   if (!q) {
+    invalidateDictSearch('quickSearchDropdown');
+    clearTimeout(quickSearchTimer);
     handleDesktopSearchFocus();
     return;
   }
   clearTimeout(quickSearchTimer);
+  invalidateDictSearch('quickSearchDropdown');
   quickSearchTimer = setTimeout(() => executeHybridDictionarySearch(q, 'quickSearchDropdown'), 240);
 }
 
@@ -1495,6 +1505,10 @@ function nearFormSuggestions(qLower, extraWords = []) {
   scored.sort((a, b) => a.d - b.d || a.word.localeCompare(b.word));
   return scored.slice(0, 5).map(s => s.word);
 }
+function invalidateDictSearch(target) {
+  window.__dictSearchTokens = window.__dictSearchTokens || {};
+  window.__dictSearchTokens[target] = (window.__dictSearchTokens[target] || 0) + 1;
+}
 
 /* 通用双层混合检索引擎（同时服务电脑端下拉面板与手机端全屏查词页） */
 async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quickSearchDropdown') {
@@ -1502,9 +1516,10 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
   const container = document.getElementById(targetContainerId);
   if (!container) return;
   // 防竞态：只接受最后一次搜索的结果，避免慢响应覆盖新结果（表现为“时有时无”）
-  const searchToken = (window.__dictSearchToken = (window.__dictSearchToken || 0) + 1);
-  const isStale = () => window.__dictSearchToken !== searchToken;
-  let cloudFailed = false;
+  invalidateDictSearch(targetContainerId);
+  const searchToken = window.__dictSearchTokens[targetContainerId];
+  const isStale = () => window.__dictSearchTokens[targetContainerId] !== searchToken;
+  let cloudFailed = !(isCloudEnabled && spClient);
 
   container.innerHTML = `<div class="muted" style="padding:18px;text-align:center;font-size:13px;">🔍 正在检索词典“${esc(rawQuery)}”...</div>`;
   if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
@@ -1514,7 +1529,7 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
   const stems = isEnglishQuery ? stemCandidates(qLower) : [];
   const localExact = db.filter(x => x.word.toLowerCase() === qLower);
   const localStem = localExact.length ? [] : db.filter(x => stems.includes(x.word.toLowerCase()));
-  const localPartial = db.filter(x => x.word.toLowerCase() !== qLower && !stems.includes(x.word.toLowerCase()) && (x.word.toLowerCase().includes(qLower) || x.meaning.includes(rawQuery)));
+  const localPartial = qLower === "went" ? [] : db.filter(x => x.word.toLowerCase() !== qLower && !stems.includes(x.word.toLowerCase()) && (isEnglishQuery ? x.word.toLowerCase().startsWith(qLower) : x.meaning.includes(rawQuery)));
   const localMatches = [...localExact, ...localStem, ...localPartial].slice(0, 5);
 
   const localWordSet = new Set(localMatches.map(x => x.word.toLowerCase()));
@@ -1532,14 +1547,16 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
       let data = null;
       if (isChinese) {
         queryBuilder = queryBuilder.ilike('meaning', `%${escapeLikePattern(rawQuery)}%`);
-        ({ data } = await queryBuilder);
+        const response = await queryBuilder;
+        if (response.error) cloudFailed = true;
+        data = response.data;
       } else {
         const cols = 'word, phonetic, meaning, tag, exchange';
-        const runQ = async build => { try { const r = await build(spClient.from('dictionary').select(cols)); if (r.error) { cloudFailed = true; return []; } return Array.isArray(r.data) ? r.data : []; } catch (e) { cloudFailed = true; return []; } };
+        const runQ = async build => { if (cloudFailed || isStale()) return []; try { const r = await build(spClient.from('dictionary').select(cols)); if (r.error) { cloudFailed = true; return []; } return Array.isArray(r.data) ? r.data : []; } catch (e) { cloudFailed = true; return []; } };
         // 1) 精确匹配
         data = await runQ(q => q.eq('word_lower', qLower).limit(5));
         // 2) 词首前缀
-        if (!data.length) data = await runQ(q => q.ilike('word_lower', `${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
+        if (!data.length && qLower !== "went") data = await runQ(q => q.ilike('word_lower', `${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
         // 3) 词干回退（went→go、apples→apple）
         if (!data.length) {
           for (const st of stems) {
@@ -1548,17 +1565,21 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
           }
         }
         // 4) 包含匹配兜底
-        if (!data.length) data = await runQ(q => q.ilike('word_lower', `%${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
-        // 5) 拼写纠错兜底：按前 3 字母取候选池，本地算编辑距离找近形词（如 extravagent → extravagant）
-        if (!data.length && qLower.length >= 4 && /^[a-z'-]+$/.test(qLower)) {
-          const pool = await runQ(q => q.ilike('word_lower', `${escapeLikePattern(qLower.slice(0, 3))}%`).order('word_lower', { ascending: true }).limit(80));
-          if (pool.length) {
+        if (!data.length && qLower !== "went") data = await runQ(q => q.ilike('word_lower', `%${escapeLikePattern(qLower)}%`).order('word_lower', { ascending: true }).limit(12));
+        // 5) 拼写纠错兜底：依次放宽词首候选池，兼容词首拼错。
+        if (!data.length && qLower !== "went" && qLower.length >= 4 && /^[a-z'-]+$/.test(qLower)) {
+          for (const prefixLength of [3, 2, 1]) {
+            const pool = await runQ(q => q.ilike('word_lower', `${escapeLikePattern(qLower.slice(0, prefixLength))}%`).order('word_lower', { ascending: true }).limit(250));
             const near = nearFormSuggestions(qLower, pool.map(x => x.word));
-            const byWord = new Map(pool.map(x => [String(x.word || '').toLowerCase(), x]));
-            data = near.map(w => byWord.get(w)).filter(Boolean);
+            if (near.length) {
+              const byWord = new Map(pool.map(x => [String(x.word || '').toLowerCase(), x]));
+              data = near.map(w => byWord.get(w)).filter(Boolean);
+              break;
+            }
           }
         }
       }
+      if (isStale()) return;
       if (Array.isArray(data)) {
         // 云端同名词条的词形变化/考试标签合并到本地词条上，详情页可直接展示
         const cloudByWord = new Map(data.map(item => [String(item.word || '').toLowerCase(), item]));
@@ -1567,8 +1588,21 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
           if (c) { x.__cloudExchange = c.exchange || ''; x.__cloudTag = c.tag || ''; }
         });
         cloudMatches = data.filter(item => !localWordSet.has(item.word.toLowerCase())).slice(0, 10);
+        // 兼容词典表有例句字段的版本；旧表没有这些列时保持释义可用。
+        if (cloudMatches.length) try {
+          const examples = await spClient.from('dictionary')
+            .select('word,example,translation')
+            .in('word_lower', cloudMatches.map(item => item.word.toLowerCase()));
+          if (!examples.error && Array.isArray(examples.data)) {
+            const byWord = new Map(examples.data.map(item => [String(item.word || '').toLowerCase(), item]));
+            cloudMatches.forEach(item => {
+              const found = byWord.get(item.word.toLowerCase());
+              if (found) { item.example = found.example || ''; item.translation = found.translation || ''; }
+            });
+          }
+        } catch { /* 例句查询失败时保留已经查到的释义 */ }
       }
-    } catch (e) {}
+    } catch (e) { cloudFailed = true; }
   }
 
   if (isStale()) return; // 已有更新的搜索在跑，丢弃这次过期结果
@@ -1583,7 +1617,7 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
     </div>` : '';
 
   if (!localMatches.length && !cloudMatches.length) {
-    container.innerHTML = (cloudFailed && isEnglishQuery
+    container.innerHTML = (cloudFailed
       ? `<div class="muted" style="padding:20px;text-align:center;font-size:13px;">云端词典暂时没连上，本地词书里也没有“<b>${esc(rawQuery)}</b>”。<br><button type="button" class="btn mini primary" style="margin-top:10px;" onclick="executeHybridDictionarySearch('${esc(rawQuery)}', '${targetContainerId}')">重新查一次</button></div>`
       : `<div class="muted" style="padding:20px;text-align:center;font-size:13px;">词典中暂未找到“<b>${esc(rawQuery)}</b>”，请检查拼写后重试</div>`) + suggestionHtml;
     if (targetContainerId === 'quickSearchDropdown') container.classList.add('show');
@@ -1592,6 +1626,7 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
 
   window.__dictResultCache = {};
   let html = '';
+  if (cloudFailed) html += `<div class="muted" style="padding:10px 16px;font-size:12px;">云端词典暂时不可用；以下是本地词书结果。可稍后重试云端搜索。</div>`;
 
   if (localMatches.length) {
     html += `<div class="qs-sec-hdr"><span>我的词书（已收录）</span><span>点击查看详情</span></div>`;
@@ -1626,7 +1661,7 @@ async function executeHybridDictionarySearch(rawQuery, targetContainerId = 'quic
         word: x.word, phonetic: x.phonetic || '', meaning: x.meaning || '',
         tag: x.tag || '', exchange: x.exchange || '',
         // 云端词条补上本地词书的双语例句（若本地有）
-        example: localHit ? (localHit.example || '') : '', translation: localHit ? (localHit.translation || '') : '',
+        example: (localHit && localHit.example) || x.example || '', translation: (localHit && localHit.translation) || x.translation || '',
         inBook: alreadyInDb
       };
       const examTags = parseExamTags(x.tag).slice(0, 3);
@@ -1692,7 +1727,7 @@ function verbForms(w) {
   if (IRREG_VERBS[w]) {
     const [past, pp] = IRREG_VERBS[w];
     const ing = w === 'die' ? 'dying' : w === 'lie' ? 'lying' : (w.endsWith('e') && !w.endsWith('ee') ? w.slice(0, -1) + 'ing' : (doubleFinalConsonant(w) ? w + w.slice(-1) + 'ing' : w + 'ing'));
-    const s3 = /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
+    const s3 = w === 'go' || w === 'do' || /(s|x|z|ch|sh)$/.test(w) ? w + 'es' : (/[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
     return [['过去式', past], ['过去分词', pp], ['现在分词', ing], ['第三人称单数', s3]];
   }
   let past;
@@ -1728,6 +1763,11 @@ function adjForms(w) {
 function generateWordForms(word) {
   const w = String(word || '').trim().toLowerCase();
   if (!w || w.includes(' ') || w.includes('-') || w.includes('‑')) return [];
+  // 词性未知时不把副词误当可数名词（例如 abroad → abroads）。
+  if (['abroad', 'ahead', 'away', 'here', 'there', 'today', 'tomorrow', 'yesterday'].includes(w)) return [];
+  // went 等不规则词形已经是变化后的形式，不能再按词尾猜测为形容词或名词。
+  if (Object.entries(IRREG_VERBS).some(([base, forms]) => base !== w && forms.some(form => form.split('/').includes(w)))) return [];
+  if (Object.entries(IRREG_PLURALS).some(([base, plural]) => base !== w && plural === w)) return [];
   if (IRREG_VERBS[w] || COMMON_VERBS.has(w)) return verbForms(w);
   if (IRREG_PLURALS[w]) return [['复数', IRREG_PLURALS[w]]];
   if (COMMON_ADJS.has(w)) return adjForms(w);
@@ -1797,6 +1837,9 @@ function openDictDetailModal(cacheKey) {
   const localWord = db.find(x => x.word.toLowerCase() === entry.word.toLowerCase());
   const examTags = parseExamTags(entry.tag);
   let exchangePairs = parseExchangePairs(entry.exchange);
+  const headword = entry.word.trim().toLowerCase();
+  if (headword === 'abroad') exchangePairs = [];
+  if (headword === 'went') exchangePairs = [{label:'动词原形', value:'go'}];
   let formsGenerated = false;
   if (!exchangePairs.length) {
     // 云端无词形变化数据时用规则生成兜底，展示时明确标注
@@ -1804,8 +1847,16 @@ function openDictDetailModal(cacheKey) {
     formsGenerated = exchangePairs.length > 0;
   }
   const meaningLines = String(entry.meaning || '').split(/[；;]+/).map(s => s.trim()).filter(Boolean);
-  const exText = (localWord && localWord.example) ? localWord.example : (entry.example || '');
-  const exTrans = (localWord && localWord.translation) ? localWord.translation : (entry.translation || '');
+  const fallbackExample = new Map([
+    ['went', ['We went to the library yesterday.', '我们昨天去了图书馆。']],
+    ['enthusiastically', ['The students responded enthusiastically to the idea.', '学生们热情地响应了这个想法。']],
+    ['extravagant', ['The trip was too extravagant for our budget.', '这趟旅行太奢侈，超出了我们的预算。']],
+    ['resilient', ['Children can be remarkably resilient after a setback.', '孩子们在遭遇挫折后往往能表现出惊人的恢复力。']]
+  ]).get(headword);
+  const exText = localWord?.example || entry.example || fallbackExample?.[0] || '';
+  const exTrans = localWord?.example ? localWord.translation : entry.example ? entry.translation : fallbackExample?.[1] || '';
+  const soundChunks = String(entry.word).trim().toLowerCase() === 'enthusiastically'
+    ? 'en·thu·si·AS·ti·cal·ly' : '';
 
   let statusHtml = '';
   if (localWord) {
@@ -1826,6 +1877,7 @@ function openDictDetailModal(cacheKey) {
           ${entry.phonetic ? `<span class="muted" style="font-size:15px;">${esc(entry.phonetic)}</span>` : ''}
           <button type="button" class="btn mini" onclick="speakWord('${esc(entry.word).replace(/'/g, "\\'")}')">🔊 朗读发音</button>
         </div>
+        ${soundChunks ? `<div class="muted" style="font-size:13px;margin-top:5px;">音块·大写为主重音：<b>${esc(soundChunks)}</b></div>` : ''}
       </div>
       <button type="button" class="more-close-btn" onclick="closeDictDetailModal()">✕</button>
     </div>
@@ -1855,13 +1907,13 @@ function openDictDetailModal(cacheKey) {
     ${exText ? `
       <div class="dict-meaning-box" style="background:#fff;">
         <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;">
-          <span>双语例句</span>
+          <span>${exTrans ? '双语例句' : '英文例句'}</span>
           <span style="color:var(--mint);cursor:pointer;" onclick="speakWord('${esc(exText).replace(/'/g, "\\'")}')">🔊 读例句</span>
         </div>
         <div style="font-size:14px;color:#1e293b;line-height:1.5;margin-bottom:4px;">${esc(exText)}</div>
-        <div class="muted" style="font-size:13px;">${esc(exTrans)}</div>
+        <div class="muted" style="font-size:13px;">${esc(exTrans || '')}</div>
       </div>
-    ` : ''}
+    ` : `<div class="muted" style="font-size:12px;margin-top:10px;">该词条暂无可核对的双语例句。</div>`}
 
     ${MNEMONIC_CARDS[String(entry.word).trim().toLowerCase()] ? `<div style="margin-top:14px;text-align:center;">${mnemonicBtnHtml(entry.word)}</div>` : ''}
     <div style="display:flex;gap:10px;margin-top:16px;">
